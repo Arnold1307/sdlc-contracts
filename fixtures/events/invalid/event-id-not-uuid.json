@@ -1,0 +1,8 @@
+{
+  "event_id": "task-42-handoff",
+  "event_type": "task.handoff",
+  "occurred_at": "2026-11-08T10:15:42Z",
+  "trace_id": "0af7651916cd43dd8448eb211c80319c",
+  "source": { "system": "pipeline", "instance": "pruefstand-ci" },
+  "payload": {}
+}

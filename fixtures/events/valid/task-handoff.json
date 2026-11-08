@@ -1,0 +1,8 @@
+{
+  "event_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "event_type": "task.handoff",
+  "occurred_at": "2026-11-08T10:15:42.123+01:00",
+  "trace_id": "0af7651916cd43dd8448eb211c80319c",
+  "source": { "system": "pipeline", "instance": "pruefstand-ci" },
+  "payload": { "task_id": "TASK-42", "target": "actor" }
+}
