@@ -1,0 +1,20 @@
+{
+  "format": "factory-spec/v1",
+  "ref": "SPEC-31",
+  "title": "Trennlinie im Hintergrund",
+  "version": 1,
+  "state": "approved",
+  "checksum": "sha256:62ef0b923c38a39c82b01ea7bf29ff284676484871608afca7cc7753659d6104",
+  "goal": "Der Hintergrund darf eine Zeile mit drei Bindestrichen enthalten, ohne das Frontmatter zu beenden.",
+  "non_goals": [],
+  "acceptance_criteria": [
+    {
+      "id": "AK-1",
+      "given": "ein Hintergrund mit einer Trennlinie",
+      "when": "die Spec gelesen wird",
+      "then": "gehört alles nach der Trennlinie zum Hintergrund",
+      "critical": false
+    }
+  ],
+  "background": "Erster Teil des Hintergrunds.\n\n---\n\nZweiter Teil nach der Trennlinie."
+}

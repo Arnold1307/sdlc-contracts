@@ -1,0 +1,27 @@
+{
+  "format": "factory-spec/v1",
+  "ref": "SPEC-30",
+  "title": "Größenänderung für Übersichten",
+  "version": 1,
+  "state": "approved",
+  "checksum": "sha256:0beb14c45fa79dbe324878178a661dba6d5f1cbb2b97afeab445b03928b12fdd",
+  "goal": "Übersichten lassen sich für Büros in Österreich, Bayern und der Schweiz getrennt anzeigen.",
+  "non_goals": [],
+  "acceptance_criteria": [
+    {
+      "id": "AK-1",
+      "given": "die Nutzerin wählt die Ansicht „Übersicht Süd“",
+      "when": "sie die Größe der Spalten über die Schaltfläche „Änderen“ anpasst",
+      "then": "bleibt die Breite für Grüße, Straßen und Preise erhalten",
+      "critical": false
+    },
+    {
+      "id": "AK-2",
+      "given": "ein Eintrag mit dem Titel „Für Kundinnen & Kunden“",
+      "when": "die Liste nach dem Titel sortiert wird",
+      "then": "erscheint er zwischen „Fürsorge“ und „Gäste“",
+      "critical": false
+    }
+  ],
+  "background": "Die Wörter „Größe“, „Änderung“ und „übergeben“ dienen als Prüfung für UTF-8-Bytes."
+}

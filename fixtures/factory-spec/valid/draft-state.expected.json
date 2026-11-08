@@ -1,0 +1,22 @@
+{
+  "format": "factory-spec/v1",
+  "ref": "SPEC-40",
+  "title": "Entwurf Benachrichtigungen",
+  "version": 1,
+  "state": "draft",
+  "checksum": "sha256:39a9f2d11f34e46a4c5c1b05f9e83dada3b5bfadd9fb1bcfac44b3d25732990f",
+  "goal": "Nutzer werden über neue Kommentare an ihren Aufgaben informiert.",
+  "non_goals": [
+    "Keine Push-Benachrichtigungen auf dem Smartphone"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AK-1",
+      "given": "ein Nutzer ist Bearbeiter einer Aufgabe",
+      "when": "ein anderer Nutzer dort kommentiert",
+      "then": "erhält der Bearbeiter eine E-Mail",
+      "critical": false
+    }
+  ],
+  "background": "Entwurf aus der Refinement-Sitzung, noch nicht freigegeben."
+}

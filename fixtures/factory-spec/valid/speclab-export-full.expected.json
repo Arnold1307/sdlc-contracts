@@ -1,0 +1,38 @@
+{
+  "format": "factory-spec/v1",
+  "ref": "SPEC-21",
+  "title": "Bestellungen exportieren",
+  "version": 3,
+  "state": "approved",
+  "checksum": "sha256:b8a4517f6353a6676bbc37e9a9987f06f8336b92c9f52edf898c7f960f55bd4a",
+  "goal": "Fachkräfte können Bestellungen für einen Zeitraum als CSV exportieren.",
+  "non_goals": [
+    "Keine Excel-Datei (XLSX) in dieser Version",
+    "Kein Export gelöschter Bestellungen",
+    "Keine Änderung am Bestellprozess"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AK-1",
+      "given": "ein angemeldeter Fachkraft-Benutzer mit Lesezugriff auf Bestellungen",
+      "when": "er einen Zeitraum wählt und „Exportieren“ auslöst",
+      "then": "erhält er eine CSV-Datei mit allen Bestellungen dieses Zeitraums",
+      "critical": true
+    },
+    {
+      "id": "AK-2",
+      "given": "ein Zeitraum ohne Bestellungen",
+      "when": "der Export ausgelöst wird",
+      "then": "enthält die Datei nur die Kopfzeile",
+      "critical": false
+    },
+    {
+      "id": "AK-3",
+      "given": "ein Benutzer ohne Lesezugriff",
+      "when": "er den Export-Endpunkt aufruft",
+      "then": "antwortet das System mit 403 und exportiert nichts",
+      "critical": false
+    }
+  ],
+  "background": "### SpecLab-Metadaten\n\n- Spec-Version-ID: 9001\n- SpecLab-Status: APPROVED\n\n### Warum\n\n> Die Buchhaltung exportiert Bestellungen bisher manuell aus der Oberfläche.\n\n### Design\n\n> Export als synchroner Download, Obergrenze 10 000 Zeilen.\n\n### Anforderungen und Quellen\n\n#### CSV-Export\n\n- Requirement-Key: REQ-7\n- Quellen: Ticket OPS-12\n- Abhängig von: REQ-3\n\n> Der Export nutzt dieselben Filter wie die Bestellliste.\n\n### Annahmen\n\n- Die Bestelldaten liegen vollständig in der Datenbank vor.\n\n### Entscheidungen\n\n- [accepted] Format: CSV mit Semikolon als Trenner.\n\n### Glossar\n\nKeine.\n\n### Standards\n\nKeine.\n\n### Ticket-Plan (SpecLab-Snapshot)\n\nDer factory-spec/v1-Importer übernimmt diesen Hintergrundabschnitt nicht in seine Spec-Daten.\n\n#### CSV-Export\n\n- Requirement-Key: REQ-7\n- Aktion: create\n- Szenarien: Export mit Zeitraum, Leerer Zeitraum\n- Ticket: OPS-31"
+}

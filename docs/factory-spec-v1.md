@@ -1,0 +1,179 @@
+# factory-spec/v1 – Formatbeschreibung
+
+Status: normativ · Version 1.0.0 · Gilt für Markdown-Dateien, die zwischen SpecLab, ACTOR, ai-learning, Pontix und Pipeline übergeben werden.
+
+Dieses Dokument ist die Quelle. Die Konformitätsdateien unter `fixtures/factory-spec/` sind die Prüfung dafür. Jede Implementierung muss alle gültigen Fixtures in das kanonische Modell überführen und alle ungültigen mit dem angegebenen Fehlercode ablehnen.
+
+## 1. Aufbau
+
+Eine Datei besteht aus einem Frontmatter und einem Körper.
+
+```
+---
+format: factory-spec/v1
+ref: 'SPEC-17'
+title: 'Passwort-Reset'
+version: 2
+state: approved
+checksum: sha256:1b7f463fc698b8a00d4eb242fab6947fa27ccef6e8eebbcb8af166361566312a
+---
+
+## Ziel
+
+…
+
+## Nicht-Ziele
+
+- …
+
+## Akzeptanzkriterien
+
+### AK-1
+
+- **Gegeben** …
+- **Wenn** …
+- **Dann** …
+- **Kritisch** ja
+
+## Hintergrund
+
+…
+```
+
+### 1.1 Frontmatter
+
+Das Frontmatter beginnt mit der Zeile `---` am Dateianfang und endet mit der nächsten Zeile `---`. Jede Zeile dazwischen ist `schlüssel: wert`.
+
+| Feld | Pflicht | Regel |
+|---|---|---|
+| `format` | ja | exakt `factory-spec/v1` |
+| `ref` | ja | nicht leer; Kennung der Spec, z. B. `SPEC-17` |
+| `title` | ja | nicht leer |
+| `version` | ja | Ganzzahl ≥ 1 |
+| `state` | ja | `draft` oder `approved` |
+| `checksum` | ja | Form `sha256:<64 Kleinbuchstaben-Hex>`, siehe Abschnitt 2 |
+
+Werte in einfachen Anführungszeichen sind YAML-Skalare. Ein `'` im Wert wird als `''` geschrieben. Ohne Anführungszeichen gilt der getrimmte Rohtext.
+
+Andere Schlüssel im Frontmatter sind nicht Teil des Formats und werden ignoriert. Ersatzschlüssel wie `sha256` oder `hash` sind **kein** Ersatz für `checksum`.
+
+### 1.2 Abschnitte
+
+Abschnitte beginnen mit `## ` und enden an der nächsten Zeile, die mit `## ` beginnt. Eine Zeile `---` im Körper ist eine normale Zeile.
+
+| Abschnitt | Pflicht | Inhalt |
+|---|---|---|
+| `## Ziel` | ja | Getrimmter Rohtext. Leer oder fehlend → Fehler. |
+| `## Nicht-Ziele` | nein | Zeilen `- …`; jede wird ohne `- ` übernommen. Leerer Abschnitt → `[]`. |
+| `## Akzeptanzkriterien` | ja | Mindestens ein Kriterium, siehe 1.3. |
+| `## Hintergrund` | nein | Getrimmter Rohtext. Fehlt der Abschnitt, ist der Hintergrund `null`. |
+
+Weitere `## `-Abschnitte werden ignoriert.
+
+### 1.3 Akzeptanzkriterien
+
+Ein Kriterium beginnt mit einer Überschrift `### AK-<n>` unter `## Akzeptanzkriterien`. `<n>` ist eine Folge von Ziffern. Darunter stehen die Zeilen:
+
+- `- **Gegeben** <text>` (Pflicht)
+- `- **Wenn** <text>` (Pflicht)
+- `- **Dann** <text>` (Pflicht)
+- `- **Kritisch** ja` (optional)
+
+Regeln:
+
+- Die drei Pflichtzeilen müssen vorhanden und nicht leer sein.
+- Fehlt die Zeile `Kritisch`, ist das Kriterium nicht kritisch. Der Wert `ja` macht es kritisch. Jeder andere Wert gilt als nicht kritisch.
+- Kriterien behalten die Reihenfolge der Datei.
+- IDs müssen innerhalb der Datei eindeutig sein.
+- Aufzählungspunkte ohne `### AK-<n>`-Überschrift sind **keine** Kriterien.
+
+`Kritisch` ist eine abwärtskompatible Ergänzung. SpecLab erzeugt die Zeile heute nicht. Die Pipeline kannte `critical` bisher nur aus dem JSON-Format.
+
+## 2. Prüfsumme
+
+`checksum` ist der SHA-256-Hash des UTF-8-Körpers. Berechnung:
+
+1. Die Datei als UTF-8 lesen. Ein führendes BOM (U+FEFF) entfernen.
+2. `\r\n` und `\r` durch `\n` ersetzen.
+3. Der Körper ist der Text **nach** der schließenden Zeile `---` des Frontmatters, einschließlich des Zeilenumbruchs nach dieser Zeile.
+4. Hash über die UTF-8-Bytes des Körpers bilden; Ergebnis als `sha256:` + 64 Kleinbuchstaben-Hex schreiben.
+
+Die Zeile `checksum:` selbst gehört nicht zum Körper. Umlaute werden über ihre UTF-8-Bytes gehasht, nicht über Zeichen.
+
+SpecLab berechnet dieselbe Prüfsumme in `FactorySpecMarkdownRenderer.withChecksum`.
+
+## 3. Prüfreihenfolge
+
+Jeder Parser prüft in dieser Reihenfolge und bricht beim ersten Fehler ab:
+
+1. Größe > 200 000 Byte (UTF-8) → `TOO_LARGE`.
+2. Führendes BOM entfernen; Zeilenenden normalisieren.
+3. Text beginnt nicht mit `---\n` oder es fehlt ein schließendes `\n---\n` → `MISSING_FRONTMATTER`.
+4. `format` ≠ `factory-spec/v1` → `UNSUPPORTED_FORMAT`. Fehlt `format` → `MISSING_FIELD`.
+5. `ref`, `title`, `version`, `state` fehlen oder sind leer → `MISSING_FIELD`. `version` ist keine Ganzzahl ≥ 1, oder `state` ist nicht `draft`/`approved` → `MISSING_FIELD`.
+6. `checksum` fehlt → `MISSING_CHECKSUM`. Passt der Wert nicht auf `^sha256:[0-9a-f]{64}$` → `MALFORMED_CHECKSUM`. Weicht er vom berechneten Wert ab → `CHECKSUM_MISMATCH`.
+7. `## Ziel` fehlt oder ist leer → `MISSING_GOAL`.
+8. Kein `### AK-<n>` unter `## Akzeptanzkriterien` → `MISSING_CRITERIA`. Doppelte ID → `DUPLICATE_CRITERION`. Gegeben/Wenn/Dann fehlt oder ist leer → `INCOMPLETE_CRITERION`.
+
+Die Prüfsumme (Schritt 6) wird vor dem Körper geprüft. Ein Körper mit fehlendem Ziel und gültiger Prüfsumme liefert also `MISSING_GOAL`.
+
+## 4. Freigabe
+
+Der Parser liest `draft` und `approved` gleichermaßen. Die Entscheidung, ob eine Spec verwendet werden darf, trifft der Empfänger:
+
+- `requireApproved()` wirft für `state: draft` den Fehler `NOT_APPROVED`.
+- Importe in ACTOR, Pipeline und ai-learning rufen `requireApproved()` auf.
+
+## 5. Fehlercodes
+
+Die Codes sind fest. Jede Implementierung liefert genau diese Zeichenkette.
+
+| Code | Bedeutung |
+|---|---|
+| `MISSING_FRONTMATTER` | Kein gültiges Frontmatter |
+| `UNSUPPORTED_FORMAT` | `format` ist nicht `factory-spec/v1` |
+| `MISSING_FIELD` | Pflichtfeld fehlt, ist leer oder hat einen ungültigen Wert |
+| `MISSING_CHECKSUM` | `checksum` fehlt |
+| `MALFORMED_CHECKSUM` | `checksum` hat nicht die Form `sha256:<64 Hex>` |
+| `CHECKSUM_MISMATCH` | Prüfsumme passt nicht zum Körper |
+| `MISSING_GOAL` | `## Ziel` fehlt oder ist leer |
+| `MISSING_CRITERIA` | Keine `### AK-<n>`-Kriterien |
+| `DUPLICATE_CRITERION` | Kriterien-ID kommt mehrfach vor |
+| `INCOMPLETE_CRITERION` | Gegeben, Wenn oder Dann fehlt oder ist leer |
+| `TOO_LARGE` | Datei größer als 200 000 Byte |
+| `NOT_APPROVED` | Nur aus `requireApproved()`: Spec ist `draft` |
+
+## 6. Kanonisches Modell
+
+Das geparste Ergebnis ist im JSON-Schema `schemas/factory-spec-v1.schema.json` (JSON Schema 2020-12) beschrieben:
+
+```json
+{
+  "format": "factory-spec/v1",
+  "ref": "SPEC-17",
+  "title": "Passwort-Reset",
+  "version": 2,
+  "state": "approved",
+  "checksum": "sha256:…",
+  "goal": "…",
+  "non_goals": ["…"],
+  "acceptance_criteria": [
+    {"id": "AK-1", "given": "…", "when": "…", "then": "…", "critical": false}
+  ],
+  "background": "… oder null"
+}
+```
+
+`goal` ist der getrimmte Rohtext des Abschnitts `## Ziel`. `background` ist der getrimmte Rohtext unter `## Hintergrund` oder `null`.
+
+## 7. Versionierung
+
+Eine inkompatible Änderung am Format wird `factory-spec/v2`, nicht eine neue Hauptversion des Pakets allein. Abwärtskompatible Ergänzungen wie `Kritisch` bleiben in v1.
+
+## 8. Konformität
+
+`fixtures/factory-spec/valid/*.md` mit `*.expected.json`: Der Parser muss die Datei in genau das kanonische Modell überführen.
+
+`fixtures/factory-spec/invalid/*.md` mit `*.error`: Der Parser muss mit genau diesem Fehlercode abbrechen.
+
+Java- und Python-Tests laufen über dieselben Dateien.
