@@ -46,13 +46,33 @@ public final class Checksums {
         return new Parts(normalized.substring(OPEN.length(), close), normalized.substring(close + CLOSE.length()));
     }
 
-    static String digestOfBody(String body) {
+    public static String digestOfBody(String body) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(body.getBytes(StandardCharsets.UTF_8));
             return "sha256:" + HexFormat.of().formatHex(digest);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 ist im JDK nicht verfügbar", e);
         }
+    }
+
+    /**
+     * Versiegelt eine Markdown-Spezifikation, indem die Prüfsumme des Körpers
+     * berechnet und im Frontmatter als {@code checksum: ...} eingetragen wird.
+     */
+    public static String seal(String markdown) {
+        String normalized = normalize(markdown);
+        Parts parts = splitFrontmatter(normalized);
+        if (parts == null) {
+            throw new IllegalArgumentException("kein Frontmatter gefunden");
+        }
+        String digest = digestOfBody(parts.body());
+        String block = parts.block();
+        if (block.matches("(?s).*\\bchecksum:\\s*.*")) {
+            block = block.replaceAll("(?m)^checksum:.*$", "checksum: " + digest);
+        } else {
+            block = block + "\nchecksum: " + digest;
+        }
+        return OPEN + block + CLOSE + parts.body();
     }
 
     record Parts(String block, String body) {
