@@ -1,0 +1,59 @@
+name: Release
+
+# Läuft ausschließlich bei einem Tag v* (z. B. v1.0.0). Kein workflow_dispatch, kein Branch-Trigger.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    name: Java deploy und Python-Wheel
+    # Zweite Sicherung: nur Tag-Refs dürfen veröffentlichen.
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: java/pom.xml
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      - name: Java deploy nach GitHub Packages
+        working-directory: java
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: mvn -B deploy
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python-Tests
+        run: |
+          python -m pip install "./python[test]"
+          cd python && python -m pytest -v
+
+      - name: Python-Wheel bauen
+        run: |
+          python -m pip install build
+          python -m build --wheel python
+
+      - name: Wheel als Release-Asset hochladen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          fi
+          gh release upload "$GITHUB_REF_NAME" python/dist/*.whl --clobber
