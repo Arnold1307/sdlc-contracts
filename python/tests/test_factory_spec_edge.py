@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -51,3 +52,59 @@ def test_crlf_and_cr_hash_like_lf():
     lf = _valid("speclab-export-minimal.md").replace("\r\n", "\n")
     assert body_checksum(lf.replace("\n", "\r\n")) == body_checksum(lf)
     assert body_checksum(lf.replace("\n", "\r")) == body_checksum(lf)
+
+
+# --- Parser-Entscheidungen (docs/factory-spec-v1.md, Abschnitt 9) ---
+
+_HEADER = "format: factory-spec/v1\nref: 'SPEC-1'\ntitle: 'T'\nversion: 1\nstate: approved\n"
+_GOAL = "## Ziel\n\nZiel.\n"
+_CRIT = "## Akzeptanzkriterien\n\n### AK-1\n\n- **Gegeben** g\n- **Wenn** w\n- **Dann** d\n"
+
+
+def _doc(body: str, header: str = _HEADER, checksum: str | None = None) -> str:
+    if checksum is None:
+        checksum = "sha256:" + hashlib.sha256(body.encode("utf-8")).hexdigest()
+    return f"---\n{header}checksum: {checksum}\n---\n{body}"
+
+
+def test_empty_checksum_counts_as_missing():
+    text = _doc(_GOAL + _CRIT, checksum="")
+    with pytest.raises(FactorySpecError) as e:
+        parse(text)
+    assert e.value.code == "MISSING_CHECKSUM"
+
+
+def test_empty_background_section_is_empty_string():
+    assert parse(_doc(_GOAL + _CRIT + "\n## Hintergrund\n\n")).background == ""
+
+
+def test_missing_background_section_is_none():
+    assert parse(_doc(_GOAL + _CRIT)).background is None
+
+
+def test_duplicate_frontmatter_key_first_wins():
+    header = _HEADER + "ref: 'ZWEIT'\n"
+    assert parse(_doc(_GOAL + _CRIT, header=header)).ref == "SPEC-1"
+
+
+def test_duplicate_section_first_wins():
+    body = "## Ziel\n\nErstes\n\n## Ziel\n\nZweites\n\n" + _CRIT
+    assert parse(_doc(body)).goal == "Erstes"
+
+
+def test_duplicate_gegeben_line_first_wins():
+    body = _GOAL + "## Akzeptanzkriterien\n\n### AK-1\n\n- **Gegeben** erst\n- **Gegeben** zweit\n- **Wenn** w\n- **Dann** d\n"
+    assert parse(_doc(body)).acceptance_criteria[0].given == "erst"
+
+
+@pytest.mark.parametrize(("value", "critical"), [("ja", True), ("Ja", False), ("JA", False), ("yes", False)])
+def test_kritisch_only_exact_ja(value, critical):
+    body = _GOAL + _CRIT.replace("- **Dann** d\n", f"- **Dann** d\n- **Kritisch** {value}\n")
+    assert parse(_doc(body)).acceptance_criteria[0].critical is critical
+
+
+def test_duplicate_id_is_checked_before_incomplete():
+    body = _GOAL + "## Akzeptanzkriterien\n\n### AK-1\n\n- **Gegeben** g\n\n### AK-1\n\n- **Gegeben** g\n- **Wenn** w\n- **Dann** d\n"
+    with pytest.raises(FactorySpecError) as e:
+        parse(_doc(body))
+    assert e.value.code == "DUPLICATE_CRITERION"

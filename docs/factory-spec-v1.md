@@ -177,3 +177,13 @@ Eine inkompatible Änderung am Format wird `factory-spec/v2`, nicht eine neue Ha
 `fixtures/factory-spec/invalid/*.md` mit `*.error`: Der Parser muss mit genau diesem Fehlercode abbrechen.
 
 Java- und Python-Tests laufen über dieselben Dateien.
+
+## 9. Parser-Entscheidungen
+
+Die folgenden Regeln sind normativ und gelten für jeden Parser. Sie ergänzen Abschnitt 3 und sind von den Fixtures allein nicht festgelegt.
+
+1. **Leere Prüfsumme.** Ein `checksum:` ohne Wert (auch nur mit Leerraum) zählt als fehlend und ergibt `MISSING_CHECKSUM`.
+2. **Hintergrund.** Ein vorhandener, aber leerer Abschnitt `## Hintergrund` ergibt `background = ""`. Fehlt der Abschnitt, ist `background` `null`.
+3. **Dubletten.** Bei doppelten Frontmatter-Schlüsseln, doppelten `## `-Abschnitten sowie doppelten Zeilen `- **Gegeben**`, `- **Wenn**`, `- **Dann**` oder `- **Kritisch**` innerhalb eines Kriteriums gewinnt jeweils der erste Eintrag; spätere Dubletten werden verworfen. Ein erster leerer Frontmatter-Wert gilt auch dann, wenn ein späterer Eintrag einen Wert hat. Doppelte `### AK-<n>`-Überschriften fallen nicht unter diese Regel, sondern ergeben `DUPLICATE_CRITERION`.
+4. **Kritisch.** Ein Kriterium ist nur dann kritisch, wenn der Wert der Zeile `- **Kritisch**` nach Entfernen des Leerraums am Rand exakt `ja` ist. Groß- und Kleinschreibung zählen: `Ja`, `JA` oder `yes` sind nicht kritisch.
+5. **Reihenfolge in Schritt 8.** Zuerst wird über alle Kriterien auf doppelte IDs geprüft, danach auf unvollständige Kriterien. Ein Dokument mit doppelter ID und einem unvollständigen Kriterium liefert also `DUPLICATE_CRITERION`.
