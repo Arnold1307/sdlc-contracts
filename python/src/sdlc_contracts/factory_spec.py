@@ -163,13 +163,16 @@ def _scalar(raw: str) -> str:
 
 
 def _sections(body: str) -> dict[str, list[str]]:
-    """Abschnitte nach `## `-Überschrift; bei Dubletten gewinnt der erste."""
+    """Abschnitte nach `## `-Überschrift; bei Dubletten gewinnt der erste (Spec 9.3)."""
     sections: dict[str, list[str]] = {}
     current: list[str] | None = None
     for line in body.split("\n"):
         if line.startswith("## "):
             name = line[3:].strip()
-            current = sections.setdefault(name, [])
+            if name in sections:
+                current = None  # Dublette: ihr Inhalt wird verworfen
+            else:
+                current = sections[name] = []
         elif current is not None:
             current.append(line)
     return sections
