@@ -1,0 +1,28 @@
+# Changelog – sdlc-contracts
+
+Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
+Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
+
+## [1.0.0] – 2026-11-08
+
+Erste stabile Version des gemeinsamen Vertragspakets (`sdlc-contracts`) für den SDLC-Workspace.
+
+### Hinzugefügt
+- **Spezifikationsformat `factory-spec/v1`:** Normative Spezifikation in `docs/factory-spec-v1.md` mit YAML-Frontmatter (`ref`, `title`, `version`, `state`, `checksum`), Pflichtabschnitten `## Ziel`, `## Nicht-Ziele`, `## Akzeptanzkriterien` (`### AK-n` mit Gegeben/Wenn/Dann) und optionalem `## Hintergrund`.
+- **JSON-Schemas:**
+  - `factory-spec-v1.schema.json`: Kanonisches Modell für Factory-Specs.
+  - `sdlc-event-v1.schema.json`: Gemeinsamer Handoff-Event-Umschlag.
+  - `sdlc-receipt-v1.schema.json`: Idempotente Empfangsbestätigung mit Status (`accepted`, `rejected`, `duplicate`).
+- **Konformitätsfixtures:**
+  - 4 valide Fixtures (`minimal.md`, `with-background.md`, `two-criteria.md`, `critical-flag.md`) mit normativen `*.expected.json` Zielen.
+  - 12 invalide Fixtures (`missing-checksum.md`, `body-modified.md`, `draft-state.md`, `bad-ak-syntax.md`, etc.) mit `*.error` Fehlercodes.
+- **Java-Parser & Utilities (`de.sdlc:sdlc-contracts`):**
+  - `FactorySpecParser` zur deterministischen Validierung und Deserialisierung nach `FactorySpecDocument`.
+  - `Checksums` für SHA-256-Körperprüfung (`bodyDigest`, `seal`).
+  - Datentypen für `SdlcEvent` und `SdlcReceipt`.
+- **Python-Parser & Utilities (`sdlc_contracts`):**
+  - `sdlc_contracts.factory_spec.parse` und `FactorySpecDocument`.
+  - `sdlc_contracts.checksum.body_checksum`.
+  - Dataclasses für `SdlcEvent` und `SdlcReceipt`.
+- **Automatisierte Konformitätstests:** Vollständige Test-Suites in Java (JUnit 5) und Python (pytest) gegen dieselben Fixture-Dateien.
+- **Tools & CI:** `tools/rechecksum.py`, GitHub Actions CI- und Release-Workflows.
