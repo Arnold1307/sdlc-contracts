@@ -108,3 +108,26 @@ def test_duplicate_id_is_checked_before_incomplete():
     with pytest.raises(FactorySpecError) as e:
         parse(_doc(body))
     assert e.value.code == "DUPLICATE_CRITERION"
+
+
+# --- Versionsgrenze (docs/factory-spec-v1.md, Abschnitt 9.6): Ganzzahl 1 bis 2147483647 ---
+
+
+def _with_version(version: str) -> str:
+    return _doc(_GOAL + _CRIT, header=_HEADER.replace("version: 1\n", f"version: {version}\n"))
+
+
+def test_version_int_max_is_accepted():
+    assert parse(_with_version("2147483647")).version == 2147483647
+
+
+def test_version_above_int_max_is_missing_field():
+    with pytest.raises(FactorySpecError) as e:
+        parse(_with_version("2147483648"))
+    assert e.value.code == "MISSING_FIELD"
+
+
+def test_version_zero_is_missing_field():
+    with pytest.raises(FactorySpecError) as e:
+        parse(_with_version("0"))
+    assert e.value.code == "MISSING_FIELD"

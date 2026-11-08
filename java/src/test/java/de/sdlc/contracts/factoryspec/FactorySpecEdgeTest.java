@@ -91,6 +91,18 @@ class FactorySpecEdgeTest {
     }
 
     @Test
+    void versionIntMaxIsAccepted() {
+        String header = "format: factory-spec/v1\nref: 'SPEC-1'\ntitle: 'T'\nversion: 2147483647\nstate: approved\n";
+        assertEquals(Integer.MAX_VALUE, parse(doc(header, GOAL + CRIT)).version());
+    }
+
+    @Test
+    void versionZeroIsMissingField() {
+        String header = "format: factory-spec/v1\nref: 'SPEC-1'\ntitle: 'T'\nversion: 0\nstate: approved\n";
+        assertEquals(ErrorCode.MISSING_FIELD, codeOf(doc(header, GOAL + CRIT)));
+    }
+
+    @Test
     void emptyChecksumCountsAsMissing() {
         assertEquals(ErrorCode.MISSING_CHECKSUM, codeOf(doc(HEADER, "checksum:", GOAL + CRIT)));
         assertEquals(ErrorCode.MISSING_CHECKSUM, codeOf(doc(HEADER, "checksum:   ", GOAL + CRIT)));

@@ -7,6 +7,7 @@ from sdlc_contracts.checksum import digest_of_body, normalize, split_frontmatter
 
 FORMAT = "factory-spec/v1"
 MAX_BYTES = 200_000
+MAX_VERSION = 2_147_483_647  # Integer.MAX_VALUE; Entscheidung in docs/factory-spec-v1.md, Abschnitt 9.6
 
 _CHECKSUM_RE = re.compile(r"sha256:[0-9a-f]{64}")
 _VERSION_RE = re.compile(r"[0-9]+")
@@ -72,7 +73,7 @@ def parse(text: str) -> FactorySpec:
         if not fields.get(key):
             raise FactorySpecError("MISSING_FIELD", key)
     version = fields.get("version", "")
-    if not _VERSION_RE.fullmatch(version) or int(version) < 1:
+    if not _VERSION_RE.fullmatch(version) or not 1 <= int(version) <= MAX_VERSION:
         raise FactorySpecError("MISSING_FIELD", "version")
     state = fields.get("state", "")
     if state not in ("draft", "approved"):
