@@ -6,17 +6,13 @@ Bezug: `sdlc-plattform/specs/02-trace-und-observability.md` (A-1, A-5, A-6, A-7,
 
 ## 1. Maven-Abhängigkeiten
 
-Versions kommen aus dem Spring-Boot-Parent-BOM. Zusätzlich zum vorhandenen `spring-boot-starter-actuator`:
+Versions kommen aus dem Spring-Boot-Parent-BOM. Zusätzlich zum vorhandenen `spring-boot-starter-actuator` (Spring Boot **4.1.x**):
 
 ```xml
-<!-- Micrometer Tracing → OpenTelemetry -->
+<!-- Micrometer Tracing + OpenTelemetry SDK + OTLP (Boot-4-Starter) -->
 <dependency>
-  <groupId>io.micrometer</groupId>
-  <artifactId>micrometer-tracing-bridge-otel</artifactId>
-</dependency>
-<dependency>
-  <groupId>io.opentelemetry</groupId>
-  <artifactId>opentelemetry-exporter-otlp</artifactId>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-opentelemetry</artifactId>
 </dependency>
 
 <!-- Prometheus-Scrape für /actuator/prometheus -->
@@ -26,7 +22,7 @@ Versions kommen aus dem Spring-Boot-Parent-BOM. Zusätzlich zum vorhandenen `spr
 </dependency>
 ```
 
-Kein separates OpenTelemetry-SDK manuell verdrahten – die Bridge reicht für HTTP-Server und `RestClient`/`RestTemplate`/`WebClient`, sobald Micrometer Observation aktiv ist.
+Der Starter bringt `micrometer-tracing-bridge-otel` und den OTLP-Exporter mit. HTTP-Server und instrumentierte `RestClient`/`RestTemplate`/`WebClient`-Beans propagieren den Trace-Kontext über Observation.
 
 ## 2. `application.yml`
 
@@ -47,9 +43,11 @@ management:
     sampling:
       # Dev: 1.0 – Prod: 0.1 (oder über Env überschreiben)
       probability: ${SDLC_TRACE_SAMPLING:1.0}
-  otlp:
+  opentelemetry:
     tracing:
-      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
 
 logging:
   pattern:
@@ -59,7 +57,7 @@ logging:
 Hinweise:
 
 - `SDLC_TRACE_SAMPLING` steuert die Abtastrate (Spec A-1). In Produktion `0.1` setzen; Golden-Path-Traces mit Baggage `sdlc.spec_ref` werden zusätzlich im Collector per `tail_sampling` behalten.
-- OTLP-HTTP-Standardport des lokalen Stacks: `4318`. gRPC: `4317` (dann Endpoint ohne `/v1/traces` und ggf. `transport: grpc` je nach Boot-Version).
+- OTLP-HTTP-Standardport des lokalen Stacks: `4318`. Property unter Spring Boot 4.1: `management.opentelemetry.tracing.export.otlp.endpoint` (nicht mehr `management.otlp.tracing.endpoint`).
 - `/actuator/prometheus` muss erreichbar sein (A-7). Security: Actuator-Endpunkte nur intern freigeben.
 
 ## 3. Logback (Alternative zum Pattern in `application.yml`)
