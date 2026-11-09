@@ -3,6 +3,11 @@
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [Unreleased]
+
+### Hinzugefügt
+- `docs/observability-java.md`: Vorlage für Micrometer Tracing (OTLP), Prometheus-Actuator, Log-Pattern mit `traceId`/`spanId`, Baggage `sdlc.spec_ref` und Datenschutzregeln (WS-02 T2).
+
 ## [1.0.0] – 2026-11-08
 
 Erste stabile Version des gemeinsamen Vertragspakets (`sdlc-contracts`) für den SDLC-Workspace.
