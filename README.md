@@ -5,6 +5,7 @@ Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, Pontix und Pipeline. Di
 ## Inhalt
 
 - `docs/factory-spec-v1.md`: normative Beschreibung des Markdown-Formats `factory-spec/v1`
+- `docs/observability-java.md`: gemeinsames Micrometer-/OTLP-Muster für Java-Dienste (WS-02)
 - `schemas/`: JSON Schemas (zunächst das kanonische Modell `factory-spec/v1`)
 - `fixtures/factory-spec/`: Konformitätsdateien. Gültige Specs mit `*.expected.json`, ungültige mit `*.error`
 - `tools/rechecksum.py`: setzt `checksum` in einer Spec-Datei neu (nur zum Erstellen von Fixtures)
