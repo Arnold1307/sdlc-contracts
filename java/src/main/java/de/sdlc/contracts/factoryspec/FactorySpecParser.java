@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -22,9 +23,15 @@ public final class FactorySpecParser {
     private static final Pattern CHECKSUM = Pattern.compile("sha256:[0-9a-f]{64}");
     private static final Pattern VERSION = Pattern.compile("[0-9]+");
     private static final Pattern AK_HEADING = Pattern.compile("### AK-[0-9]+");
+    private static final Pattern TP_HEADING = Pattern.compile("### TP-[0-9]+");
+    private static final Pattern AK_ID = Pattern.compile("AK-[0-9]+");
+    private static final Pattern TP_ID = Pattern.compile("TP-[0-9]+");
     /** DOTALL, damit `.` wie in Python jedes Zeichen außer dem Zeilenende umfasst. */
     private static final Pattern FIELD = Pattern.compile(
             "- \\*\\*(Gegeben|Wenn|Dann|Kritisch)\\*\\*\\s*(.*)", Pattern.DOTALL);
+    private static final Pattern TP_FIELD = Pattern.compile(
+            "- \\*\\*(Titel|Requirement|Aktion|Szenarien|Blockiert durch|Ticket)\\*\\*\\s*(.*)",
+            Pattern.DOTALL);
 
     private FactorySpecParser() {
     }
@@ -99,6 +106,13 @@ public final class FactorySpecParser {
 
         String background = sections.containsKey("Hintergrund") ? sectionText(sections, "Hintergrund") : null;
 
+        Set<String> criterionIds = new HashSet<>();
+        for (AcceptanceCriterion criterion : criteria) {
+            criterionIds.add(criterion.id());
+        }
+        List<TicketPlanItem> ticketPlan = ticketPlan(
+                sections.getOrDefault("Ticket-Plan", List.of()), criterionIds);
+
         return new FactorySpec(
                 format,
                 fields.get("ref"),
@@ -109,7 +123,8 @@ public final class FactorySpecParser {
                 goal,
                 nonGoals,
                 criteria,
-                background);
+                background,
+                ticketPlan);
     }
 
     /** Ganzzahl ≥ 1; Werte oberhalb des int-Bereichs gelten als ungültig (siehe Bericht). */
@@ -231,6 +246,132 @@ public final class FactorySpecParser {
 
     private static boolean isEmpty(String value) {
         return value == null || value.isEmpty();
+    }
+
+    /**
+     * Parst {@code ## Ticket-Plan}. Fehlt der Abschnitt oder ist er leer → leere Liste.
+     * Ungültige Pläne → {@link ErrorCode#TICKET_PLAN_INVALID}.
+     */
+    private static List<TicketPlanItem> ticketPlan(List<String> lines, Set<String> criterionIds) {
+        List<Block> blocks = new ArrayList<>();
+        Map<String, String> current = null;
+        for (String line : lines) {
+            String stripped = trim(line);
+            if (TP_HEADING.matcher(stripped).matches()) {
+                current = new HashMap<>();
+                blocks.add(new Block(stripped.substring(4), current));
+                continue;
+            }
+            if (current == null) {
+                continue;
+            }
+            Matcher match = TP_FIELD.matcher(stripped);
+            if (match.matches() && !current.containsKey(match.group(1))) {
+                current.put(match.group(1), trim(match.group(2)));
+            }
+        }
+
+        if (blocks.isEmpty()) {
+            return List.of();
+        }
+
+        Set<String> seen = new HashSet<>();
+        for (Block block : blocks) {
+            if (!seen.add(block.id())) {
+                throw new FactorySpecException(ErrorCode.TICKET_PLAN_INVALID, block.id());
+            }
+        }
+
+        Map<String, List<String>> blockedByById = new LinkedHashMap<>();
+        List<TicketPlanItem> result = new ArrayList<>();
+        for (Block block : blocks) {
+            Map<String, String> f = block.fields();
+            String title = f.get("Titel");
+            String requirement = f.get("Requirement");
+            String action = f.get("Aktion");
+            if (isEmpty(title) || isEmpty(requirement) || isEmpty(action)) {
+                throw new FactorySpecException(ErrorCode.TICKET_PLAN_INVALID, block.id());
+            }
+            if (!action.equals("create") && !action.equals("link")) {
+                throw new FactorySpecException(ErrorCode.TICKET_PLAN_INVALID, block.id());
+            }
+
+            List<String> scenarios = splitIds(f.get("Szenarien"));
+            for (String scenario : scenarios) {
+                if (!AK_ID.matcher(scenario).matches() || !criterionIds.contains(scenario)) {
+                    throw new FactorySpecException(ErrorCode.TICKET_PLAN_INVALID, scenario);
+                }
+            }
+
+            List<String> blockedBy = splitIds(f.get("Blockiert durch"));
+            for (String blocker : blockedBy) {
+                if (!TP_ID.matcher(blocker).matches()
+                        || blocker.equals(block.id())
+                        || !seen.contains(blocker)) {
+                    throw new FactorySpecException(ErrorCode.TICKET_PLAN_INVALID, blocker);
+                }
+            }
+            blockedByById.put(block.id(), blockedBy);
+
+            String ticket = f.get("Ticket");
+            result.add(new TicketPlanItem(
+                    block.id(),
+                    title,
+                    requirement,
+                    action,
+                    scenarios,
+                    blockedBy,
+                    ticket == null ? "" : ticket));
+        }
+
+        detectCycles(blockedByById);
+        return result;
+    }
+
+    private static List<String> splitIds(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return List.of();
+        }
+        List<String> ids = new ArrayList<>();
+        for (String part : raw.split(",")) {
+            String id = trim(part);
+            if (!id.isEmpty()) {
+                ids.add(id);
+            }
+        }
+        return ids;
+    }
+
+    /** DFS auf Blockier-Kanten; Zyklus → {@link ErrorCode#TICKET_PLAN_INVALID}. */
+    private static void detectCycles(Map<String, List<String>> blockedByById) {
+        Set<String> visiting = new HashSet<>();
+        Set<String> visited = new HashSet<>();
+        for (String id : blockedByById.keySet()) {
+            if (cycleFrom(id, blockedByById, visiting, visited)) {
+                throw new FactorySpecException(ErrorCode.TICKET_PLAN_INVALID, id);
+            }
+        }
+    }
+
+    private static boolean cycleFrom(
+            String id,
+            Map<String, List<String>> blockedByById,
+            Set<String> visiting,
+            Set<String> visited) {
+        if (visited.contains(id)) {
+            return false;
+        }
+        if (!visiting.add(id)) {
+            return true;
+        }
+        for (String blocker : blockedByById.getOrDefault(id, List.of())) {
+            if (cycleFrom(blocker, blockedByById, visiting, visited)) {
+                return true;
+            }
+        }
+        visiting.remove(id);
+        visited.add(id);
+        return false;
     }
 
     /**

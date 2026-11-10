@@ -83,6 +83,56 @@
     },
     "background": {
       "type": ["string", "null"]
+    },
+    "ticket_plan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "requirement",
+          "action",
+          "scenarios",
+          "blocked_by",
+          "ticket"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^TP-[0-9]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requirement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "enum": ["create", "link"]
+          },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^AK-[0-9]+$"
+            }
+          },
+          "blocked_by": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^TP-[0-9]+$"
+            }
+          },
+          "ticket": {
+            "type": "string"
+          }
+        }
+      }
     }
   }
 }

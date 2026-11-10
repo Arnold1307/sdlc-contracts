@@ -16,5 +16,6 @@
       "critical": false
     }
   ],
-  "background": "### SpecLab-Metadaten\n\n- Spec-Version-ID: 4711\n- SpecLab-Status: APPROVED\n\n### Warum\n\n> Keine Angaben.\n\n### Design\n\n> Keine Angaben.\n\n### Anforderungen und Quellen\n\n#### Zurücksetzen per E-Mail\n\n- Requirement-Key: REQ-1\n\n> Nutzer können ihr Passwort selbst zurücksetzen.\n\n### Annahmen\n\nKeine.\n\n### Entscheidungen\n\nKeine.\n\n### Glossar\n\nKeine.\n\n### Standards\n\nKeine.\n\n### Ticket-Plan (SpecLab-Snapshot)\n\nKein Ticket-Plan für diese Version verfügbar."
+  "background": "### SpecLab-Metadaten\n\n- Spec-Version-ID: 4711\n- SpecLab-Status: APPROVED\n\n### Warum\n\n> Keine Angaben.\n\n### Design\n\n> Keine Angaben.\n\n### Anforderungen und Quellen\n\n#### Zurücksetzen per E-Mail\n\n- Requirement-Key: REQ-1\n\n> Nutzer können ihr Passwort selbst zurücksetzen.\n\n### Annahmen\n\nKeine.\n\n### Entscheidungen\n\nKeine.\n\n### Glossar\n\nKeine.\n\n### Standards\n\nKeine.\n\n### Ticket-Plan (SpecLab-Snapshot)\n\nKein Ticket-Plan für diese Version verfügbar.",
+  "ticket_plan": []
 }

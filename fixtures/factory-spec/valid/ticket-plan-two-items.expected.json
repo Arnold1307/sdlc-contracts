@@ -1,0 +1,56 @@
+{
+  "format": "factory-spec/v1",
+  "ref": "SPEC-17",
+  "title": "Passwort-Reset",
+  "version": 2,
+  "state": "approved",
+  "checksum": "sha256:be1b8fff3a87796d3544fb4ceddcdad8f9e0e491aa75405b4b0a473792c99ab0",
+  "goal": "Nutzer können ihr Passwort per E-Mail-Link zurücksetzen.",
+  "non_goals": [
+    "Keine SMS-Verifikation in dieser Version"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AK-1",
+      "given": "ein registrierter Nutzer hat sein Passwort vergessen",
+      "when": "er die Zurücksetzen-Funktion mit seiner E-Mail-Adresse auslöst",
+      "then": "erhält er innerhalb von 5 Minuten einen Link",
+      "critical": false
+    },
+    {
+      "id": "AK-2",
+      "given": "ein abgelaufener Reset-Link",
+      "when": "der Nutzer den Link öffnet",
+      "then": "sieht er eine Fehlermeldung und keinen Formularzugriff",
+      "critical": false
+    }
+  ],
+  "background": "Freigegebene Spec mit Ticket-Plan als eigenem Abschnitt.",
+  "ticket_plan": [
+    {
+      "id": "TP-1",
+      "title": "Reset-Link senden",
+      "requirement": "REQ-1",
+      "action": "create",
+      "scenarios": [
+        "AK-1",
+        "AK-2"
+      ],
+      "blocked_by": [],
+      "ticket": ""
+    },
+    {
+      "id": "TP-2",
+      "title": "Abgelaufenen Link prüfen",
+      "requirement": "REQ-1",
+      "action": "create",
+      "scenarios": [
+        "AK-2"
+      ],
+      "blocked_by": [
+        "TP-1"
+      ],
+      "ticket": "OPS-40"
+    }
+  ]
+}
