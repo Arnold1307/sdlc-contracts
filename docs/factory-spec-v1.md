@@ -67,8 +67,9 @@ Abschnitte beginnen mit `## ` und enden an der nächsten Zeile, die mit `## ` be
 | `## Nicht-Ziele` | nein | Zeilen `- …`; jede wird ohne `- ` übernommen. Leerer Abschnitt → `[]`. |
 | `## Akzeptanzkriterien` | ja | Mindestens ein Kriterium, siehe 1.3. |
 | `## Hintergrund` | nein | Getrimmter Rohtext. Fehlt der Abschnitt, ist der Hintergrund `null`. |
+| `## Ticket-Plan` | nein | Positionen `### TP-<n>`, siehe 1.4. Fehlt der Abschnitt oder ist er leer → `[]`. |
 
-Weitere `## `-Abschnitte werden ignoriert.
+`## Ticket-Plan` ist normativ optional. Alle anderen, unbekannten `## `-Abschnitte werden weiterhin ignoriert.
 
 ### 1.3 Akzeptanzkriterien
 
@@ -88,6 +89,26 @@ Regeln:
 - Aufzählungspunkte ohne `### AK-<n>`-Überschrift sind **keine** Kriterien.
 
 `Kritisch` ist eine abwärtskompatible Ergänzung. SpecLab erzeugt die Zeile heute nicht. Die Pipeline kannte `critical` bisher nur aus dem JSON-Format.
+
+### 1.4 Ticket-Plan
+
+Ein optionaler Abschnitt `## Ticket-Plan` enthält Arbeitspakete. Jede Position beginnt mit `### TP-<n>`. `<n>` ist eine Folge von Ziffern. Darunter stehen die Zeilen:
+
+- `- **Titel** <text>` (Pflicht)
+- `- **Requirement** <text>` (Pflicht)
+- `- **Aktion** create` oder `- **Aktion** link` (Pflicht)
+- `- **Szenarien** AK-1, AK-2` (optional; kommagetrennte `AK-<n>`)
+- `- **Blockiert durch** TP-1` (optional; kommagetrennte andere `TP-<n>`)
+- `- **Ticket** <schlüssel>` (optional; darf leer sein)
+
+Regeln:
+
+- IDs `TP-<n>` müssen innerhalb der Datei eindeutig sein. Positionen behalten die Reihenfolge der Datei.
+- `Titel`, `Requirement` und `Aktion` müssen vorhanden und nicht leer sein. `Aktion` ist exakt `create` oder `link`.
+- `Szenarien` verweist nur auf `AK-<n>`, die unter `## Akzeptanzkriterien` stehen. Unbekannte oder falsch geformte IDs → `TICKET_PLAN_INVALID`.
+- `Blockiert durch` verweist nur auf andere `TP-<n>` derselben Datei. Selbstbezug, unbekannte IDs oder Zyklen → `TICKET_PLAN_INVALID`.
+- Fehlt `## Ticket-Plan`, ist der Plan leer (`[]`). Ein vorhandener, aber leerer Abschnitt ist ebenfalls `[]`, kein Fehler.
+- Ein `### Ticket-Plan (SpecLab-Snapshot)` unter `## Hintergrund` gehört zum Freitext des Hintergrunds und ist kein `## Ticket-Plan`.
 
 ## 2. Prüfsumme
 
@@ -114,6 +135,7 @@ Jeder Parser prüft in dieser Reihenfolge und bricht beim ersten Fehler ab:
 6. `checksum` fehlt → `MISSING_CHECKSUM`. Passt der Wert nicht auf `^sha256:[0-9a-f]{64}$` → `MALFORMED_CHECKSUM`. Weicht er vom berechneten Wert ab → `CHECKSUM_MISMATCH`.
 7. `## Ziel` fehlt oder ist leer → `MISSING_GOAL`.
 8. Kein `### AK-<n>` unter `## Akzeptanzkriterien` → `MISSING_CRITERIA`. Doppelte ID → `DUPLICATE_CRITERION`. Gegeben/Wenn/Dann fehlt oder ist leer → `INCOMPLETE_CRITERION`.
+9. `## Ticket-Plan` ungültig (Pflichtfelder, Aktion, Szenarien-, Blocker-Referenzen, Zyklen, doppelte `TP-<n>`) → `TICKET_PLAN_INVALID`.
 
 Die Prüfsumme (Schritt 6) wird vor dem Körper geprüft. Ein Körper mit fehlendem Ziel und gültiger Prüfsumme liefert also `MISSING_GOAL`.
 
@@ -142,6 +164,7 @@ Die Codes sind fest. Jede Implementierung liefert genau diese Zeichenkette.
 | `INCOMPLETE_CRITERION` | Gegeben, Wenn oder Dann fehlt oder ist leer |
 | `TOO_LARGE` | Datei größer als 200 000 Byte |
 | `NOT_APPROVED` | Nur aus `requireApproved()`: Spec ist `draft` |
+| `TICKET_PLAN_INVALID` | `## Ticket-Plan` verletzt die Regeln aus Abschnitt 1.4 |
 
 ## 6. Kanonisches Modell
 
@@ -160,11 +183,22 @@ Das geparste Ergebnis ist im JSON-Schema `schemas/factory-spec-v1.schema.json` (
   "acceptance_criteria": [
     {"id": "AK-1", "given": "…", "when": "…", "then": "…", "critical": false}
   ],
-  "background": "… oder null"
+  "background": "… oder null",
+  "ticket_plan": [
+    {
+      "id": "TP-1",
+      "title": "…",
+      "requirement": "REQ-1",
+      "action": "create",
+      "scenarios": ["AK-1"],
+      "blocked_by": [],
+      "ticket": ""
+    }
+  ]
 }
 ```
 
-`goal` ist der getrimmte Rohtext des Abschnitts `## Ziel`. `background` ist der getrimmte Rohtext unter `## Hintergrund` oder `null`.
+`goal` ist der getrimmte Rohtext des Abschnitts `## Ziel`. `background` ist der getrimmte Rohtext unter `## Hintergrund` oder `null`. `ticket_plan` ist die Liste der Positionen in Dateireihenfolge; fehlt der Abschnitt, ist sie `[]`.
 
 ## 7. Versionierung
 

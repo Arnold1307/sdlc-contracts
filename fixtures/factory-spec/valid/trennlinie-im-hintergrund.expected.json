@@ -16,5 +16,6 @@
       "critical": false
     }
   ],
-  "background": "Erster Teil des Hintergrunds.\n\n---\n\nZweiter Teil nach der Trennlinie."
+  "background": "Erster Teil des Hintergrunds.\n\n---\n\nZweiter Teil nach der Trennlinie.",
+  "ticket_plan": []
 }

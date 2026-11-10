@@ -23,5 +23,6 @@
       "critical": false
     }
   ],
-  "background": "Die Wörter „Größe“, „Änderung“ und „übergeben“ dienen als Prüfung für UTF-8-Bytes."
+  "background": "Die Wörter „Größe“, „Änderung“ und „übergeben“ dienen als Prüfung für UTF-8-Bytes.",
+  "ticket_plan": []
 }

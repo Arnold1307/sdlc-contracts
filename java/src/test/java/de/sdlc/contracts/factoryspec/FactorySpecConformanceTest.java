@@ -37,8 +37,8 @@ class FactorySpecConformanceTest {
 
     @Test
     void fixtureSetIsComplete() throws Exception {
-        assertEquals(6, markdownFixtures("valid").count());
-        assertEquals(12, markdownFixtures("invalid").count());
+        assertEquals(7, markdownFixtures("valid").count());
+        assertEquals(14, markdownFixtures("invalid").count());
     }
 
     @ParameterizedTest(name = "{0}")
@@ -86,6 +86,17 @@ class FactorySpecConformanceTest {
             return m;
         }).toList());
         out.put("background", spec.background());
+        out.put("ticket_plan", spec.ticketPlan().stream().map(item -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", item.id());
+            m.put("title", item.title());
+            m.put("requirement", item.requirement());
+            m.put("action", item.action());
+            m.put("scenarios", item.scenarios());
+            m.put("blocked_by", item.blockedBy());
+            m.put("ticket", item.ticket());
+            return m;
+        }).toList());
         return out;
     }
 

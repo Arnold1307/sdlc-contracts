@@ -21,6 +21,7 @@ ERROR_CODES = {
     "INCOMPLETE_CRITERION",
     "TOO_LARGE",
     "NOT_APPROVED",
+    "TICKET_PLAN_INVALID",
 }
 
 
@@ -31,14 +32,14 @@ def _schema():
 def test_every_expected_json_matches_schema():
     schema = _schema()
     expected_files = sorted(VALID_DIR.glob("*.expected.json"))
-    assert len(expected_files) == 6
+    assert len(expected_files) == 7
     for expected in expected_files:
         jsonschema.validate(json.loads(expected.read_text("utf-8")), schema)
 
 
 def test_every_invalid_fixture_names_known_error_code():
     error_files = sorted(INVALID_DIR.glob("*.error"))
-    assert len(error_files) == 12
+    assert len(error_files) == 14
     for err in error_files:
         assert err.read_text("utf-8").strip() in ERROR_CODES
 

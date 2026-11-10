@@ -21,8 +21,8 @@ def _read(path: Path) -> str:
 
 
 def test_fixture_set_is_complete():
-    assert len(VALID) == 6
-    assert len(INVALID) == 12
+    assert len(VALID) == 7
+    assert len(INVALID) == 14
 
 
 @pytest.mark.parametrize("md", VALID, ids=lambda p: p.stem)

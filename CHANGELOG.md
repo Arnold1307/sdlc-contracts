@@ -6,6 +6,7 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 ## [Unreleased]
 
 ### Hinzugefügt
+- Optionaler Abschnitt `## Ticket-Plan` in factory-spec/v1 (`TicketPlanItem`, Fehlercode `TICKET_PLAN_INVALID`, Fixtures für gültigen Plan, unbekannte AK und Zyklus). Alte Fixtures ohne Abschnitt behalten leeren Plan (WS-15 T1/T2).
 - `docs/observability-java.md`: Vorlage für Micrometer Tracing (OTLP), Prometheus-Actuator, Log-Pattern mit `traceId`/`spanId`, Baggage `sdlc.spec_ref` und Datenschutzregeln (WS-02 T2).
 
 ## [1.0.0] – 2026-11-08

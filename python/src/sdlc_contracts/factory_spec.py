@@ -12,7 +12,13 @@ MAX_VERSION = 2_147_483_647  # Integer.MAX_VALUE; Entscheidung in docs/factory-s
 _CHECKSUM_RE = re.compile(r"sha256:[0-9a-f]{64}")
 _VERSION_RE = re.compile(r"[0-9]+")
 _AK_HEADING_RE = re.compile(r"### AK-[0-9]+")
+_TP_HEADING_RE = re.compile(r"### TP-[0-9]+")
+_AK_ID_RE = re.compile(r"AK-[0-9]+")
+_TP_ID_RE = re.compile(r"TP-[0-9]+")
 _FIELD_RE = re.compile(r"- \*\*(Gegeben|Wenn|Dann|Kritisch)\*\*\s*(.*)")
+_TP_FIELD_RE = re.compile(
+    r"- \*\*(Titel|Requirement|Aktion|Szenarien|Blockiert durch|Ticket)\*\*\s*(.*)"
+)
 
 
 class FactorySpecError(ValueError):
@@ -33,6 +39,17 @@ class AcceptanceCriterion:
 
 
 @dataclass(frozen=True)
+class TicketPlanItem:
+    id: str
+    title: str
+    requirement: str
+    action: str
+    scenarios: tuple[str, ...]
+    blocked_by: tuple[str, ...]
+    ticket: str
+
+
+@dataclass(frozen=True)
 class FactorySpec:
     format: str
     ref: str
@@ -44,6 +61,7 @@ class FactorySpec:
     non_goals: tuple[str, ...]
     acceptance_criteria: tuple[AcceptanceCriterion, ...]
     background: str | None
+    ticket_plan: tuple[TicketPlanItem, ...]
 
     def require_approved(self) -> "FactorySpec":
         if self.state != "approved":
@@ -107,6 +125,9 @@ def parse(text: str) -> FactorySpec:
 
     background = _section_text(sections, "Hintergrund") if "Hintergrund" in sections else None
 
+    criterion_ids = {c.id for c in criteria}
+    ticket_plan = _ticket_plan(sections.get("Ticket-Plan", []), criterion_ids)
+
     return FactorySpec(
         format=fmt,
         ref=fields["ref"],
@@ -118,6 +139,7 @@ def parse(text: str) -> FactorySpec:
         non_goals=non_goals,
         acceptance_criteria=criteria,
         background=background,
+        ticket_plan=ticket_plan,
     )
 
 
@@ -143,6 +165,18 @@ def to_canonical_dict(spec: FactorySpec) -> dict:
             for c in spec.acceptance_criteria
         ],
         "background": spec.background,
+        "ticket_plan": [
+            {
+                "id": item.id,
+                "title": item.title,
+                "requirement": item.requirement,
+                "action": item.action,
+                "scenarios": list(item.scenarios),
+                "blocked_by": list(item.blocked_by),
+                "ticket": item.ticket,
+            }
+            for item in spec.ticket_plan
+        ],
     }
 
 
@@ -224,3 +258,97 @@ def _criteria(lines: list[str]) -> tuple[AcceptanceCriterion, ...]:
             )
         )
     return tuple(result)
+
+
+def _ticket_plan(lines: list[str], criterion_ids: set[str]) -> tuple[TicketPlanItem, ...]:
+    blocks: list[tuple[str, dict[str, str]]] = []
+    current: dict[str, str] | None = None
+    for line in lines:
+        stripped = line.strip()
+        if _TP_HEADING_RE.fullmatch(stripped):
+            current = {}
+            blocks.append((stripped[4:], current))
+            continue
+        if current is None:
+            continue
+        match = _TP_FIELD_RE.fullmatch(stripped)
+        if match and match.group(1) not in current:
+            current[match.group(1)] = match.group(2).strip()
+
+    if not blocks:
+        return ()
+
+    seen: set[str] = set()
+    for plan_id, _ in blocks:
+        if plan_id in seen:
+            raise FactorySpecError("TICKET_PLAN_INVALID", plan_id)
+        seen.add(plan_id)
+
+    blocked_by_by_id: dict[str, tuple[str, ...]] = {}
+    result: list[TicketPlanItem] = []
+    for plan_id, fields in blocks:
+        title = fields.get("Titel")
+        requirement = fields.get("Requirement")
+        action = fields.get("Aktion")
+        if not title or not requirement or not action:
+            raise FactorySpecError("TICKET_PLAN_INVALID", plan_id)
+        if action not in ("create", "link"):
+            raise FactorySpecError("TICKET_PLAN_INVALID", plan_id)
+
+        scenarios = _split_ids(fields.get("Szenarien"))
+        for scenario in scenarios:
+            if not _AK_ID_RE.fullmatch(scenario) or scenario not in criterion_ids:
+                raise FactorySpecError("TICKET_PLAN_INVALID", scenario)
+
+        blocked_by = _split_ids(fields.get("Blockiert durch"))
+        for blocker in blocked_by:
+            if (
+                not _TP_ID_RE.fullmatch(blocker)
+                or blocker == plan_id
+                or blocker not in seen
+            ):
+                raise FactorySpecError("TICKET_PLAN_INVALID", blocker)
+        blocked_by_by_id[plan_id] = blocked_by
+
+        result.append(
+            TicketPlanItem(
+                id=plan_id,
+                title=title,
+                requirement=requirement,
+                action=action,
+                scenarios=scenarios,
+                blocked_by=blocked_by,
+                ticket=fields.get("Ticket") or "",
+            )
+        )
+
+    _detect_cycles(blocked_by_by_id)
+    return tuple(result)
+
+
+def _split_ids(raw: str | None) -> tuple[str, ...]:
+    if not raw:
+        return ()
+    return tuple(part for part in (p.strip() for p in raw.split(",")) if part)
+
+
+def _detect_cycles(blocked_by_by_id: dict[str, tuple[str, ...]]) -> None:
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def cycle_from(plan_id: str) -> bool:
+        if plan_id in visited:
+            return False
+        if plan_id in visiting:
+            return True
+        visiting.add(plan_id)
+        for blocker in blocked_by_by_id.get(plan_id, ()):
+            if cycle_from(blocker):
+                return True
+        visiting.remove(plan_id)
+        visited.add(plan_id)
+        return False
+
+    for plan_id in blocked_by_by_id:
+        if cycle_from(plan_id):
+            raise FactorySpecError("TICKET_PLAN_INVALID", plan_id)

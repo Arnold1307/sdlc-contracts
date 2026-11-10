@@ -5,6 +5,7 @@ from sdlc_contracts.factory_spec import (
     AcceptanceCriterion,
     FactorySpec,
     FactorySpecError,
+    TicketPlanItem,
     parse,
     to_canonical_dict,
 )
@@ -15,6 +16,7 @@ __all__ = [
     "AcceptanceCriterion",
     "FactorySpec",
     "FactorySpecError",
+    "TicketPlanItem",
     "__version__",
     "body_checksum",
     "parse",
