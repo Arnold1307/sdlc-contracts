@@ -10,7 +10,7 @@ from sdlc_contracts.factory_spec import (
     to_canonical_dict,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = [
     "AcceptanceCriterion",

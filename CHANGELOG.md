@@ -5,9 +5,15 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.0] – 2026-11-12
+
 ### Hinzugefügt
 - Optionaler Abschnitt `## Ticket-Plan` in factory-spec/v1 (`TicketPlanItem`, Fehlercode `TICKET_PLAN_INVALID`, Fixtures für gültigen Plan, unbekannte AK und Zyklus). Alte Fixtures ohne Abschnitt behalten leeren Plan (WS-15 T1/T2).
 - `docs/observability-java.md`: Vorlage für Micrometer Tracing (OTLP), Prometheus-Actuator, Log-Pattern mit `traceId`/`spanId`, Baggage `sdlc.spec_ref` und Datenschutzregeln (WS-02 T2).
+
+### Hinweis für Konsumenten
+- Wer `ErrorCode` in Java exhaustiv per `switch` behandelt, muss `TICKET_PLAN_INVALID` ergänzen. Switch-Ausdrücke ohne `default` brechen beim Kompilieren; Switch-Anweisungen fallen den neuen Code dagegen still durch.
+- `FactorySpec` (Java-Record) hat einen zusätzlichen Konstruktorparameter `ticketPlan`. Code, der `FactorySpec` selbst konstruiert, muss ihn übergeben (leere Liste). Lesende Konsumenten sind nicht betroffen.
 
 ## [1.0.0] – 2026-11-08
 
