@@ -1,6 +1,6 @@
 # factory-spec/v1 – Formatbeschreibung
 
-Status: normativ · Version 1.0.0 · Gilt für Markdown-Dateien, die zwischen SpecLab, ACTOR, ai-learning, Pontix und Pipeline übergeben werden.
+Status: normativ · Version 2.0.0 · Gilt für Markdown-Dateien, die zwischen SpecLab, ACTOR, ai-learning, Pontix und Pipeline übergeben werden.
 
 Dieses Dokument ist die Quelle. Die Konformitätsdateien unter `fixtures/factory-spec/` sind die Prüfung dafür. Jede Implementierung muss alle gültigen Fixtures in das kanonische Modell überführen und alle ungültigen mit dem angegebenen Fehlercode ablehnen.
 
