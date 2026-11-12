@@ -26,7 +26,7 @@ Die Pakete werden bei einem Tag `v*` veröffentlicht (Workflow `.github/workflow
 
 ### Maven (Java)
 
-Koordinate: `de.sdlc:sdlc-contracts:1.0.0`. Die Pakete liegen in GitHub Packages, Lesezugriff braucht einen Token mit `read:packages`.
+Koordinate: `de.sdlc:sdlc-contracts:2.0.0`. Die Pakete liegen in GitHub Packages, Lesezugriff braucht einen Token mit `read:packages`.
 
 ```xml
 <repositories>
@@ -40,7 +40,7 @@ Koordinate: `de.sdlc:sdlc-contracts:1.0.0`. Die Pakete liegen in GitHub Packages
   <dependency>
     <groupId>de.sdlc</groupId>
     <artifactId>sdlc-contracts</artifactId>
-    <version>1.0.0</version>
+    <version>2.0.0</version>
   </dependency>
 </dependencies>
 ```
@@ -62,13 +62,13 @@ Lokal ohne GitHub Packages: `cd java && mvn -B -q install`, danach ist das Paket
 Installation direkt aus dem Git-Repo (Unterverzeichnis `python`):
 
 ```bash
-pip install "sdlc-contracts @ git+https://github.com/OWNER/sdlc-contracts.git@v1.0.0#subdirectory=python"
+pip install "sdlc-contracts @ git+https://github.com/OWNER/sdlc-contracts.git@v2.0.0#subdirectory=python"
 ```
 
-Oder das Wheel aus dem GitHub-Release `v1.0.0`:
+Oder das Wheel aus dem GitHub-Release `v2.0.0`:
 
 ```bash
-pip install https://github.com/OWNER/sdlc-contracts/releases/download/v1.0.0/sdlc_contracts-1.0.0-py3-none-any.whl
+pip install https://github.com/OWNER/sdlc-contracts/releases/download/v2.0.0/sdlc_contracts-2.0.0-py3-none-any.whl
 ```
 
 Lokal aus dem Checkout: `python -m pip install ./python`. Voraussetzung ist Python 3.12 oder neuer.

@@ -5,6 +5,15 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.0] – 2026-11-12
+
+### Geändert (inkompatibel)
+- `FactorySpec` (Java-Record) hat einen zusätzlichen Konstruktorparameter `ticketPlan` (Liste von `TicketPlanItem`). Jeder Aufrufer, der `FactorySpec` selbst konstruiert, muss ihn übergeben (leere Liste). Das ist der Grund für die Major-Version; lesende Konsumenten sind nicht betroffen.
+- Neuer Fehlercode `TICKET_PLAN_INVALID`. Wer `ErrorCode` in Java exhaustiv per `switch`-Ausdruck ohne `default` behandelt, bricht beim Kompilieren, bis der Code ergänzt ist. Switch-Anweisungen fallen den Code dagegen still durch und müssen manuell geprüft werden.
+
+### Versionen
+- Java `de.sdlc:sdlc-contracts`, Python `sdlc-contracts` und `docs/factory-spec-v1.md` auf 2.0.0 angehoben.
+
 ## [1.1.0] – 2026-11-12
 
 ### Hinzugefügt
