@@ -36,10 +36,12 @@ LLM_RUN_KEYS = {
 }
 BUDGET_WARNING_KEYS = {"tenant_id", "project_id", "year_month", "limit_eur", "spent_eur", "ratio"}
 ALERT_KEYS = {"alertname", "service", "severity", "fingerprint", "starts_at"}
-# pruefstand/events.py, build_review_completed_event
+# pruefstand/events.py, build_review_completed_event (task_ref, merge_commit nur, wenn bekannt)
 REVIEW_COMPLETED_KEYS = {
     "project", "commit_sha", "rule_version", "findings_total", "findings_by_severity", "report_sha256",
+    "task_ref", "merge_commit",
 }
+REVIEW_COMPLETED_OPTIONAL = {"task_ref", "merge_commit"}
 # openwiki/hub/server/src/events/wikiEvents.ts, buildWikiUpdatedEvent (spec_ref nur, wenn vorhanden)
 WIKI_UPDATED_KEYS = {"page", "revision", "spec_ref"}
 WIKI_UPDATED_OPTIONAL = {"spec_ref"}
@@ -54,7 +56,10 @@ FIXTURES = {
     "wiki-updated.json": ("wiki.updated", "openwiki", WIKI_UPDATED_KEYS, "wiki-updated.payload.schema.json"),
 }
 # Optionale Payload-Schlüssel (fehlen im Payload, wenn der Sender sie nicht setzt)
-OPTIONAL_PAYLOAD_KEYS = {"wiki-updated.json": WIKI_UPDATED_OPTIONAL}
+OPTIONAL_PAYLOAD_KEYS = {
+    "wiki-updated.json": WIKI_UPDATED_OPTIONAL,
+    "review-completed.json": REVIEW_COMPLETED_OPTIONAL,
+}
 
 
 def _load(path: Path):
