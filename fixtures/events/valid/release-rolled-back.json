@@ -1,0 +1,14 @@
+{
+  "event_id": "2f1c3e8a-9d4b-4a7e-8c6f-1b2a3c4d5e6f",
+  "event_type": "release.rolled_back",
+  "occurred_at": "2026-11-13T18:40:00Z",
+  "trace_id": "c0ffee00c0ffee00c0ffee00c0ffee00",
+  "source": { "system": "github-actions", "instance": "example-org/demo-service#run-1003" },
+  "payload": {
+    "release_id": "v1.4.1",
+    "environment": "staging",
+    "from_version": "v1.4.1",
+    "to_version": "v1.4.0",
+    "reason": "health_check_failed"
+  }
+}

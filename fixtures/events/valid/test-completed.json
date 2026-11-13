@@ -1,0 +1,18 @@
+{
+  "event_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "event_type": "test.completed",
+  "occurred_at": "2026-11-13T18:05:00Z",
+  "trace_id": "0af7651916cd43dd8448eb211c80319c",
+  "source": { "system": "github-actions", "instance": "example-org/demo-service#run-1001" },
+  "payload": {
+    "repo": "example-org/demo-service",
+    "commit": "9f2c4a1b7e3d5f60a1b2c3d4e5f60718293a4b5c",
+    "stage": "contract",
+    "counts": { "passed": 41, "failed": 0, "skipped": 2 },
+    "duration_seconds": 187,
+    "criteria_evidence": [
+      { "criterion_id": "AK-1", "test": "contract::pflicht_status_blockiert_merge", "status": "passed" },
+      { "criterion_id": "AK-2", "test": "contract::ereignis_test_completed", "status": "skipped" }
+    ]
+  }
+}

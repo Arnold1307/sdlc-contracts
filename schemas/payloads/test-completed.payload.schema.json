@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "test-completed.payload.schema.json",
+  "title": "Payload test.completed (vorläufig)",
+  "description": "Payload des Ereignisses test.completed (WS-21 A-5). VORLÄUFIG: Die Spec legt das Payload nicht fest; diese Form ist ein Vorschlag, bis WS-06 und WS-09 sie bestätigen. Der Umschlag liegt in sdlc-event-v1.schema.json, dort ist payload nur ein Objekt.",
+  "$comment": "status: vorläufig. Ändern nur mit Vermerk im Changelog, bis Sender und Empfänger (company-mcp) denselben Stand haben.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repo", "commit", "stage", "counts", "duration_seconds"],
+  "properties": {
+    "repo": { "type": "string", "minLength": 1 },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "stage": { "enum": ["unit", "service", "contract", "e2e"] },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "failed", "skipped"],
+      "properties": {
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "duration_seconds": { "type": "number", "minimum": 0 },
+    "criteria_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["criterion_id", "test", "status"],
+        "properties": {
+          "criterion_id": { "type": "string", "minLength": 1 },
+          "test": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["passed", "failed", "skipped", "flaky"] }
+        }
+      }
+    }
+  }
+}

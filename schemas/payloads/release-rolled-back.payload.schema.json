@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "release-rolled-back.payload.schema.json",
+  "title": "Payload release.rolled_back (vorläufig)",
+  "description": "Payload des Ereignisses release.rolled_back (WS-22 A-4, AK-3): Release, Umgebung, Ausgangs- und Zielversion und Grund. VORLÄUFIG: Die Spec legt das Payload nicht fest; diese Form ist ein Vorschlag, bis WS-06 und WS-22 sie bestätigen.",
+  "$comment": "status: vorläufig. Ändern nur mit Vermerk im Changelog, bis Sender und Empfänger denselben Stand haben.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["release_id", "environment", "from_version", "to_version", "reason"],
+  "properties": {
+    "release_id": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "environment": { "enum": ["dev", "staging", "production"] },
+    "from_version": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "to_version": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "reason": { "type": "string", "minLength": 1 }
+  }
+}
