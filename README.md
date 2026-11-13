@@ -6,19 +6,40 @@ Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, Pontix und Pipeline. Di
 
 - `docs/factory-spec-v1.md`: normative Beschreibung des Markdown-Formats `factory-spec/v1`
 - `docs/observability-java.md`: gemeinsames Micrometer-/OTLP-Muster für Java-Dienste (WS-02)
-- `schemas/`: JSON Schemas (zunächst das kanonische Modell `factory-spec/v1`)
+- `schemas/`: JSON Schemas
+  - `factory-spec-v1.schema.json`: kanonisches Modell `factory-spec/v1`
+  - `sdlc-event-v1.schema.json` und `sdlc-receipt-v1.schema.json`: Ereignis-Umschlag und Empfangsbestätigung
+  - `sdlc-evidence-v1.schema.json`: Nachweis pro Release, `sdlc-evidence/v1` (WS-06). Enthält nur Hashes und Metadaten, keine Prompt- oder Quellcodeinhalte.
+  - `agent-handoff.schema.json`: Übergabe Pruefstand an Agenten-Review. Optionales Feld `source.merge_commit` (Hex, 7 bis 64 Zeichen).
+  - `payloads/`: Payload-Schemas für neun Ereignistypen (`llm.run`, `budget.warning`, `alert.firing`, `alert.resolved`, `review.completed`, `wiki.updated`, `test.completed`, `release.deployed`, `release.rolled_back`). **Vorläufig:** Die Spec legt die Payloads noch nicht fest.
 - `fixtures/factory-spec/`: Konformitätsdateien. Gültige Specs mit `*.expected.json`, ungültige mit `*.error`
+- `fixtures/events/`: Ereignis-Fixtures (`valid/`, `invalid/`) gegen den Umschlag und die Payload-Schemas
+- `fixtures/evidence/`: Nachweis-Fixtures (`valid/`, `invalid/`) für `sdlc-evidence/v1`
+- `python/src/sdlc_contracts/evidence_cli.py`: CLI `sdlc-evidence verify <nachweis.json> [--previous <voriger-nachweis.json>]`. Prüft Hash, Verkettung mit dem Vorgänger und Status gegen Lücken. Exit 0 = in Ordnung, 1 = Befund, 2 = Aufruffehler. Die Prüfung gegen SpecLab ist nicht enthalten.
+- `java-outbox/`: Outbox für Java-Absender (Maven `de.sdlc:sdlc-outbox`, Version 0.1.0). Relay mit exponentiellem Backoff (Obergrenze 5 Minuten), Dead-Letter bei Ablehnung, In-Memory- und JDBC-Speicher (`sdlc-outbox-schema.sql`). Wird nicht veröffentlicht.
 - `tools/rechecksum.py`: setzt `checksum` in einer Spec-Datei neu (nur zum Erstellen von Fixtures)
-- `tests/`: Prüfung, dass die Fixtures zu den Schemas passen
+- `tests/`: Prüfung, dass Fixtures zu den Schemas passen (Factory-Spec, Ereignisse, Handoff)
 
 ## Tests
 
 ```bash
+# Fixtures und Schemas (Wurzel des Repos, so läuft auch die CI-Stufe "fixtures")
 pip install jsonschema pytest
 pytest tests -v
+
+# Python-Paket inkl. evidence_cli
+cd python && python -m pytest -v
+
+# Java-Vertragspaket
+cd java && mvn -B verify
+
+# Outbox (Postgres-Tests über Testcontainers, dafür ist Docker nötig)
+cd java-outbox && mvn -B verify
 ```
 
-Die Parser-Bibliotheken für Java und Python kommen in späteren Schritten dazu.
+Die CI (`.github/workflows/ci.yml`) führt `fixtures`, `python` und `java` aus. `java-outbox` ist nicht in der CI verdrahtet.
+
+Die Java- und Python-Parser liegen in `java/` und `python/` (Paket `sdlc_contracts`). Die Regeln stehen unter „Parser-Entscheidungen“.
 
 ## Einbinden
 

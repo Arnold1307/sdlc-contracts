@@ -5,6 +5,18 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unreleased]
 
+### Hinzugefügt
+- `sdlc-evidence/v1`: Schema `schemas/sdlc-evidence-v1.schema.json` für den Nachweis pro Release (WS-06). Nur Hashes und Metadaten. Fixtures unter `fixtures/evidence/` (gültig und ungültig).
+- CLI `sdlc-evidence verify` im Python-Paket: prüft Hash, Verkettung mit dem Vorgänger (`--previous`) und Status gegen Lücken. Exit 0, 1 oder 2.
+- Ereignis-Fixtures unter `fixtures/events/` für `test.completed`, `release.deployed`, `release.rolled_back`, `alert.firing`, `alert.resolved`, `budget.warning`, `llm.run`, `review.completed` und `wiki.updated`. Ungültige Fixtures prüfen den Umschlag (Event-ID, Trace-ID).
+- Payload-Schemas unter `schemas/payloads/` für neun Ereignistypen. Vorläufig: Die Spec legt die Payloads noch nicht fest.
+- `java-outbox/` (Maven `de.sdlc:sdlc-outbox`, 0.1.0): Outbox für Java-Absender mit Relay, exponentiellem Backoff, Dead-Letter bei Ablehnung, In-Memory- und JDBC-Speicher. Nicht veröffentlicht.
+
+### Geändert
+- `schemas/agent-handoff.schema.json`: neues optionales Feld `source.merge_commit` (Hex, 7 bis 64 Zeichen, nur Kleinbuchstaben). Bestehende Dokumente bleiben gültig. Tests für gültige und ungültige Werte.
+- `review.completed`-Payload: optionale Felder `task_ref` und `merge_commit` (fehlen, wenn der Sender sie nicht kennt).
+- `fixtures/events/valid/spec-approved.json`: Testdaten nutzen die Beispieladresse `freigabe@example.org` statt einer echten Adresse (Datenschutz, WS-21 T5).
+
 ## [2.0.0] – 2026-11-12
 
 ### Geändert (inkompatibel)
