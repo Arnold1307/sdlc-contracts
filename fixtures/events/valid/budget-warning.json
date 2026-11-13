@@ -1,0 +1,15 @@
+{
+  "event_id": "a8f3d6e1-2c9b-4d7f-b0e4-6f1a8c3d5e27",
+  "event_type": "budget.warning",
+  "occurred_at": "2026-11-13T18:45:00.250Z",
+  "trace_id": "3c9e1f7a5b2d4e8c96f0a1b7d4e2c8f5",
+  "source": { "system": "company-mcp", "instance": "gateway" },
+  "payload": {
+    "tenant_id": "7e2a9d41-3b6c-4f08-a1e5-d2c4b8f09a36",
+    "project_id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+    "year_month": "2026-11",
+    "limit_eur": "10.0000",
+    "spent_eur": "8.1000",
+    "ratio": "0.8100"
+  }
+}

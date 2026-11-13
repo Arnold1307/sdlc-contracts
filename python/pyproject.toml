@@ -18,5 +18,10 @@ packages = ["src/sdlc_contracts"]
 [tool.hatch.build.targets.wheel.force-include]
 "../schemas" = "sdlc_contracts/schemas"
 
+[project.scripts]
+sdlc-evidence = "sdlc_contracts.evidence_cli:run"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Tests prüfen den Quellstand im Repo, nicht eine installierte Kopie des Pakets.
+pythonpath = ["src"]

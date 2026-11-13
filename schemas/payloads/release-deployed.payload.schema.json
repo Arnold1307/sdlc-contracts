@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "release-deployed.payload.schema.json",
+  "title": "Payload release.deployed (vorläufig)",
+  "description": "Payload des Ereignisses release.deployed (WS-22 A-4): Release-Kennung, Umgebung, Commit-Bereich, enthaltene Tasks/MR und Image-Digest. VORLÄUFIG: Die Spec legt das Payload nicht fest; diese Form ist ein Vorschlag, bis WS-06 und WS-22 sie bestätigen.",
+  "$comment": "status: vorläufig. Ändern nur mit Vermerk im Changelog, bis Sender und Empfänger denselben Stand haben.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["release_id", "environment", "commit_range", "image_digest", "merged_tasks"],
+  "properties": {
+    "release_id": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "environment": { "enum": ["dev", "staging", "production"] },
+    "commit_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "to": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+      }
+    },
+    "image_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "merged_tasks": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

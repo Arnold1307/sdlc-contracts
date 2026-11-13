@@ -1,0 +1,128 @@
+"""Ereignis-Fixtures für Sender ohne Vertragsdatei: llm.run, budget.warning, alert.firing, alert.resolved.
+
+Quellen (nur gelesen, company-mcp/backend/src/main/java/de/papplic/ccr/):
+- llm.run: gateway/LlmRunEvent.java (fromLedger)
+- budget.warning: gateway/BudgetGuard.java (warningEnvelope)
+- alert.firing, alert.resolved: incidents/AlertmanagerEventMapper.java
+
+Jede Fixture muss gegen sdlc-event-v1.schema.json passen, ihr Payload gegen das vorläufige Payload-Schema
+unter schemas/payloads/. Ereignistyp, source.system und Payload-Schlüssel müssen dem Sender entsprechen.
+"""
+
+import hashlib
+import json
+import re
+import uuid
+from pathlib import Path
+
+import jsonschema
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+EVENT_SCHEMA = json.loads((ROOT / "schemas" / "sdlc-event-v1.schema.json").read_text("utf-8"))
+VALID_DIR = ROOT / "fixtures" / "events" / "valid"
+PAYLOAD_DIR = ROOT / "schemas" / "payloads"
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
+
+# Payload-Schlüssel laut Sender (LlmRunEvent.fromLedger, BudgetGuard.warningEnvelope, AlertmanagerEventMapper.toEvent)
+LLM_RUN_KEYS = {
+    "run_id", "tenant_id", "lauf_ref", "source_system", "alias", "model_id", "data_classification",
+    "trace_id", "spec_ref", "task_ref", "prompt_sha256", "fallback_used", "prompt_tokens",
+    "completion_tokens", "cost_eur", "duration_ms", "status",
+}
+BUDGET_WARNING_KEYS = {"tenant_id", "project_id", "year_month", "limit_eur", "spent_eur", "ratio"}
+ALERT_KEYS = {"alertname", "service", "severity", "fingerprint", "starts_at"}
+
+# Dateiname: (event_type, source.system, Payload-Schlüssel, Payload-Schema)
+FIXTURES = {
+    "llm-run.json": ("llm.run", "company-mcp", LLM_RUN_KEYS, "llm-run.payload.schema.json"),
+    "budget-warning.json": ("budget.warning", "company-mcp", BUDGET_WARNING_KEYS, "budget-warning.payload.schema.json"),
+    "alert-firing.json": ("alert.firing", "alertmanager", ALERT_KEYS, "alert-firing.payload.schema.json"),
+    "alert-resolved.json": ("alert.resolved", "alertmanager", ALERT_KEYS, "alert-resolved.payload.schema.json"),
+}
+
+
+def _load(path: Path):
+    return json.loads(path.read_text("utf-8"))
+
+
+def _payload_schema(name: str):
+    return _load(PAYLOAD_DIR / FIXTURES[name][3])
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_fixture_file_exists(name):
+    assert (VALID_DIR / name).is_file(), f"Fixture fehlt: {name}"
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_envelope_matches_schema(name):
+    jsonschema.validate(_load(VALID_DIR / name), EVENT_SCHEMA)
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_event_type_and_source_match_sender(name):
+    event_type, system, _, _ = FIXTURES[name]
+    data = _load(VALID_DIR / name)
+    assert data["event_type"] == event_type
+    assert data["source"]["system"] == system
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_payload_keys_match_sender(name):
+    _, _, keys, _ = FIXTURES[name]
+    assert set(_load(VALID_DIR / name)["payload"]) == keys
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_payload_schema_is_marked_preliminary(name):
+    assert _payload_schema(name)["$comment"] == "vorläufig"
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_payload_schema_fields_match_sender(name):
+    _, _, keys, _ = FIXTURES[name]
+    schema = _payload_schema(name)
+    assert set(schema["required"]) == keys
+    assert set(schema["properties"]) == keys
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_payload_matches_preliminary_payload_schema(name):
+    schema = _payload_schema(name)
+    jsonschema.Draft202012Validator.check_schema(schema)
+    jsonschema.validate(_load(VALID_DIR / name)["payload"], schema)
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_payload_schema_rejects_each_missing_required_field(name):
+    schema = _payload_schema(name)
+    base = _load(VALID_DIR / name)["payload"]
+    for key in schema["required"]:
+        payload = {k: v for k, v in base.items() if k != key}
+        with pytest.raises(jsonschema.ValidationError):
+            jsonschema.validate(payload, schema)
+
+
+def test_llm_run_envelope_and_payload_share_trace_id():
+    data = _load(VALID_DIR / "llm-run.json")
+    assert data["payload"]["trace_id"] == data["trace_id"]
+
+
+@pytest.mark.parametrize("name", ["alert-firing.json", "alert-resolved.json"])
+def test_alert_ids_follow_mapper(name):
+    """event_id = nameUUIDFromBytes(fingerprint + status + startsAt), trace_id = MD5(fingerprint), occurred_at = startsAt."""
+    data = _load(VALID_DIR / name)
+    payload = data["payload"]
+    status = data["event_type"].split(".")[1]
+    assert data["trace_id"] == hashlib.md5(payload["fingerprint"].encode("utf-8")).hexdigest()
+    seed = (payload["fingerprint"] + status + payload["starts_at"]).encode("utf-8")
+    assert data["event_id"] == str(uuid.UUID(bytes=hashlib.md5(seed).digest(), version=3))
+    assert data["occurred_at"] == payload["starts_at"]
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_fixture_uses_only_example_org_addresses(name):
+    text = (VALID_DIR / name).read_text("utf-8")
+    for match in EMAIL.finditer(text):
+        assert match.group(1) == "example.org", f"echte Domain in {name}: {match.group(0)}"

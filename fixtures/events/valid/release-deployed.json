@@ -1,0 +1,17 @@
+{
+  "event_id": "5d41402a-bc4b-4e52-9be4-b1b8c1f2a8e3",
+  "event_type": "release.deployed",
+  "occurred_at": "2026-11-13T18:20:00Z",
+  "trace_id": "5b8efff798038103d269b633813fc60c",
+  "source": { "system": "github-actions", "instance": "example-org/demo-service#run-1002" },
+  "payload": {
+    "release_id": "v1.4.0",
+    "environment": "staging",
+    "commit_range": {
+      "from": "3a7d1e0f5b2c4d6e8f9a0b1c2d3e4f5a6b7c8d9e",
+      "to": "9f2c4a1b7e3d5f60a1b2c3d4e5f60718293a4b5c"
+    },
+    "image_digest": "sha256:a3f1c2d4e5b6a7980c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b",
+    "merged_tasks": ["TASK-101", "TASK-102"]
+  }
+}

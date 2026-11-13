@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "budget-warning.payload.schema.json",
+  "title": "Payload budget.warning (vorläufig)",
+  "description": "Payload des Ereignisses budget.warning (WS-03, WS-23 A-3): Projektbudget im Monat hat 80 % überschritten. Form nach company-mcp gateway/BudgetGuard.warningEnvelope. Beträge sind Strings mit vier Nachkommastellen. VORLÄUFIG: Die Spec legt das Payload nicht fest.",
+  "$comment": "vorläufig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tenant_id", "project_id", "year_month", "limit_eur", "spent_eur", "ratio"],
+  "properties": {
+    "tenant_id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "project_id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "year_month": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$" },
+    "limit_eur": { "type": "string", "pattern": "^[0-9]+\\.[0-9]{4}$" },
+    "spent_eur": { "type": "string", "pattern": "^[0-9]+\\.[0-9]{4}$" },
+    "ratio": { "type": "string", "pattern": "^[0-9]+\\.[0-9]{4}$" }
+  }
+}

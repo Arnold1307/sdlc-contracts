@@ -1,0 +1,14 @@
+{
+  "event_id": "d3323b3f-3546-3044-99fe-4637d52d2625",
+  "event_type": "alert.firing",
+  "occurred_at": "2026-11-13T17:55:00.512Z",
+  "trace_id": "d6a22093005d07d0c0005fa09d801100",
+  "source": { "system": "alertmanager", "instance": "demo-service-1:9100" },
+  "payload": {
+    "alertname": "DemoServiceHighErrorRate",
+    "service": "demo-service",
+    "severity": "warning",
+    "fingerprint": "9c1e4b7a2d8f3e60",
+    "starts_at": "2026-11-13T17:55:00.512Z"
+  }
+}
