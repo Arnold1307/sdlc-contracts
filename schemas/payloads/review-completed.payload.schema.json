@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "review-completed.payload.schema.json",
   "title": "Payload review.completed (vorläufig)",
-  "description": "Payload des Ereignisses review.completed: Prüfstand hat einen Diff geprüft und den Bericht geschrieben. Form nach Pipeline/src/pruefstand/events.py (build_review_completed_event). Der Bericht selbst ist nicht im Payload; report_sha256 ist sein Fingerabdruck. VORLÄUFIG: Die Spec legt das Payload nicht fest.",
+  "description": "Payload des Ereignisses review.completed: Prüfstand hat einen Diff geprüft und den Bericht geschrieben. Form nach Pipeline/src/pruefstand/events.py (build_review_completed_event). Der Bericht selbst ist nicht im Payload; report_sha256 ist sein Fingerabdruck. task_ref und merge_commit verknüpfen die Prüfung mit Aufgabe und Merge; sie fehlen im Payload, wenn der Sender sie nicht kennt (nie leer, nie null). VORLÄUFIG: Die Spec legt das Payload nicht fest.",
   "$comment": "vorläufig",
   "type": "object",
   "additionalProperties": false,
@@ -24,6 +24,8 @@
         "info": { "type": "integer", "minimum": 0, "maximum": 500 }
       }
     },
-    "report_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    "report_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "task_ref": { "type": "string", "minLength": 1, "maxLength": 8000 },
+    "merge_commit": { "type": "string", "minLength": 1, "maxLength": 8000 }
   }
 }

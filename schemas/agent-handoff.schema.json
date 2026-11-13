@@ -16,7 +16,8 @@
         "project": { "type": "string", "minLength": 1 },
         "commit_sha": { "type": "string", "pattern": "^[a-fA-F0-9]{7,64}$" },
         "merge_request_iid": { "type": "string" },
-        "task_id": { "type": "string" }
+        "task_id": { "type": "string" },
+        "merge_commit": { "type": "string", "pattern": "^[0-9a-f]{7,64}$" }
       }
     },
     "report": { "type": "object" },
