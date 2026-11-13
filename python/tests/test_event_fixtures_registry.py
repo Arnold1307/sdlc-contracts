@@ -1,9 +1,13 @@
-"""Ereignis-Fixtures für Sender ohne Vertragsdatei: llm.run, budget.warning, alert.firing, alert.resolved.
+"""Ereignis-Fixtures für Sender ohne Vertragsdatei: llm.run, budget.warning, alert.firing, alert.resolved,
+review.completed, wiki.updated.
 
 Quellen (nur gelesen, company-mcp/backend/src/main/java/de/papplic/ccr/):
 - llm.run: gateway/LlmRunEvent.java (fromLedger)
 - budget.warning: gateway/BudgetGuard.java (warningEnvelope)
 - alert.firing, alert.resolved: incidents/AlertmanagerEventMapper.java
+Quellen (nur gelesen, Workspace):
+- review.completed: Pipeline/src/pruefstand/events.py (build_review_completed_event)
+- wiki.updated: openwiki/hub/server/src/events/wikiEvents.ts (buildWikiUpdatedEvent)
 
 Jede Fixture muss gegen sdlc-event-v1.schema.json passen, ihr Payload gegen das vorläufige Payload-Schema
 unter schemas/payloads/. Ereignistyp, source.system und Payload-Schlüssel müssen dem Sender entsprechen.
@@ -32,6 +36,13 @@ LLM_RUN_KEYS = {
 }
 BUDGET_WARNING_KEYS = {"tenant_id", "project_id", "year_month", "limit_eur", "spent_eur", "ratio"}
 ALERT_KEYS = {"alertname", "service", "severity", "fingerprint", "starts_at"}
+# pruefstand/events.py, build_review_completed_event
+REVIEW_COMPLETED_KEYS = {
+    "project", "commit_sha", "rule_version", "findings_total", "findings_by_severity", "report_sha256",
+}
+# openwiki/hub/server/src/events/wikiEvents.ts, buildWikiUpdatedEvent (spec_ref nur, wenn vorhanden)
+WIKI_UPDATED_KEYS = {"page", "revision", "spec_ref"}
+WIKI_UPDATED_OPTIONAL = {"spec_ref"}
 
 # Dateiname: (event_type, source.system, Payload-Schlüssel, Payload-Schema)
 FIXTURES = {
@@ -39,7 +50,11 @@ FIXTURES = {
     "budget-warning.json": ("budget.warning", "company-mcp", BUDGET_WARNING_KEYS, "budget-warning.payload.schema.json"),
     "alert-firing.json": ("alert.firing", "alertmanager", ALERT_KEYS, "alert-firing.payload.schema.json"),
     "alert-resolved.json": ("alert.resolved", "alertmanager", ALERT_KEYS, "alert-resolved.payload.schema.json"),
+    "review-completed.json": ("review.completed", "pruefstand", REVIEW_COMPLETED_KEYS, "review-completed.payload.schema.json"),
+    "wiki-updated.json": ("wiki.updated", "openwiki", WIKI_UPDATED_KEYS, "wiki-updated.payload.schema.json"),
 }
+# Optionale Payload-Schlüssel (fehlen im Payload, wenn der Sender sie nicht setzt)
+OPTIONAL_PAYLOAD_KEYS = {"wiki-updated.json": WIKI_UPDATED_OPTIONAL}
 
 
 def _load(path: Path):
@@ -83,8 +98,17 @@ def test_payload_schema_is_marked_preliminary(name):
 def test_payload_schema_fields_match_sender(name):
     _, _, keys, _ = FIXTURES[name]
     schema = _payload_schema(name)
-    assert set(schema["required"]) == keys
+    optional = OPTIONAL_PAYLOAD_KEYS.get(name, set())
+    assert set(schema["required"]) == keys - optional
     assert set(schema["properties"]) == keys
+
+
+@pytest.mark.parametrize("name", OPTIONAL_PAYLOAD_KEYS)
+def test_optional_payload_keys_may_be_omitted(name):
+    schema = _payload_schema(name)
+    base = _load(VALID_DIR / name)["payload"]
+    payload = {k: v for k, v in base.items() if k not in OPTIONAL_PAYLOAD_KEYS[name]}
+    jsonschema.validate(payload, schema)
 
 
 @pytest.mark.parametrize("name", FIXTURES)

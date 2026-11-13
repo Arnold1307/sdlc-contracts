@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "review-completed.payload.schema.json",
+  "title": "Payload review.completed (vorläufig)",
+  "description": "Payload des Ereignisses review.completed: Prüfstand hat einen Diff geprüft und den Bericht geschrieben. Form nach Pipeline/src/pruefstand/events.py (build_review_completed_event). Der Bericht selbst ist nicht im Payload; report_sha256 ist sein Fingerabdruck. VORLÄUFIG: Die Spec legt das Payload nicht fest.",
+  "$comment": "vorläufig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project", "commit_sha", "rule_version", "findings_total", "findings_by_severity", "report_sha256"],
+  "properties": {
+    "project": { "type": "string", "minLength": 1, "maxLength": 8000 },
+    "commit_sha": { "type": "string", "pattern": "^[a-fA-F0-9]{7,64}$" },
+    "rule_version": { "type": "string", "minLength": 1, "maxLength": 8000 },
+    "findings_total": { "type": "integer", "minimum": 0, "maximum": 500 },
+    "findings_by_severity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["critical", "high", "medium", "low", "info"],
+      "properties": {
+        "critical": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "high": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "medium": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "low": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "info": { "type": "integer", "minimum": 0, "maximum": 500 }
+      }
+    },
+    "report_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}
