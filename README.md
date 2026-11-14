@@ -37,7 +37,7 @@ cd java && mvn -B verify
 cd java-outbox && mvn -B verify
 ```
 
-Die CI (`.github/workflows/ci.yml`) führt `fixtures`, `python` und `java` aus. `java-outbox` ist nicht in der CI verdrahtet.
+Die CI (`.github/workflows/ci.yml`) führt `fixtures`, `python`, `java` und `java-outbox` aus. Der Outbox-Job verwendet PostgreSQL-Tests über Testcontainers auf dem GitHub-Runner.
 
 Die Java- und Python-Parser liegen in `java/` und `python/` (Paket `sdlc_contracts`). Die Regeln stehen unter „Parser-Entscheidungen“.
 

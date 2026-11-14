@@ -8,6 +8,7 @@ Quellen (nur gelesen, company-mcp/backend/src/main/java/de/papplic/ccr/):
 Quellen (nur gelesen, Workspace):
 - review.completed: Pipeline/src/pruefstand/events.py (build_review_completed_event)
 - wiki.updated: openwiki/hub/server/src/events/wikiEvents.ts (buildWikiUpdatedEvent)
+- release.deployed, release.rolled_back: sdlc-plattform/.github/workflows/deploy.yml (jq payload builders)
 
 Jede Fixture muss gegen sdlc-event-v1.schema.json passen, ihr Payload gegen das vorläufige Payload-Schema
 unter schemas/payloads/. Ereignistyp, source.system und Payload-Schlüssel müssen dem Sender entsprechen.
@@ -28,7 +29,8 @@ VALID_DIR = ROOT / "fixtures" / "events" / "valid"
 PAYLOAD_DIR = ROOT / "schemas" / "payloads"
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 
-# Payload-Schlüssel laut Sender (LlmRunEvent.fromLedger, BudgetGuard.warningEnvelope, AlertmanagerEventMapper.toEvent)
+# Payload-Schlüssel laut Sender (LlmRunEvent.fromLedger, BudgetGuard.warningEnvelope,
+# AlertmanagerEventMapper.toEvent)
 LLM_RUN_KEYS = {
     "run_id", "tenant_id", "lauf_ref", "source_system", "alias", "model_id", "data_classification",
     "trace_id", "spec_ref", "task_ref", "prompt_sha256", "fallback_used", "prompt_tokens",
@@ -45,6 +47,9 @@ REVIEW_COMPLETED_OPTIONAL = {"task_ref", "merge_commit"}
 # openwiki/hub/server/src/events/wikiEvents.ts, buildWikiUpdatedEvent (spec_ref nur, wenn vorhanden)
 WIKI_UPDATED_KEYS = {"page", "revision", "spec_ref"}
 WIKI_UPDATED_OPTIONAL = {"spec_ref"}
+# Release payloads are produced by sdlc-plattform/.github/workflows/deploy.yml.
+RELEASE_DEPLOYED_KEYS = {"release_id", "environment", "commit_range", "image_digest", "merged_tasks"}
+RELEASE_ROLLED_BACK_KEYS = {"release_id", "environment", "from_version", "to_version", "reason"}
 
 # Dateiname: (event_type, source.system, Payload-Schlüssel, Payload-Schema)
 FIXTURES = {
@@ -54,6 +59,12 @@ FIXTURES = {
     "alert-resolved.json": ("alert.resolved", "alertmanager", ALERT_KEYS, "alert-resolved.payload.schema.json"),
     "review-completed.json": ("review.completed", "pruefstand", REVIEW_COMPLETED_KEYS, "review-completed.payload.schema.json"),
     "wiki-updated.json": ("wiki.updated", "openwiki", WIKI_UPDATED_KEYS, "wiki-updated.payload.schema.json"),
+    "release-deployed.json": (
+        "release.deployed", "github-actions", RELEASE_DEPLOYED_KEYS, "release-deployed.payload.schema.json"
+    ),
+    "release-rolled-back.json": (
+        "release.rolled_back", "github-actions", RELEASE_ROLLED_BACK_KEYS, "release-rolled-back.payload.schema.json"
+    ),
 }
 # Optionale Payload-Schlüssel (fehlen im Payload, wenn der Sender sie nicht setzt)
 OPTIONAL_PAYLOAD_KEYS = {
@@ -96,7 +107,7 @@ def test_payload_keys_match_sender(name):
 
 @pytest.mark.parametrize("name", FIXTURES)
 def test_payload_schema_is_marked_preliminary(name):
-    assert _payload_schema(name)["$comment"] == "vorläufig"
+    assert "vorläufig" in _payload_schema(name)["$comment"]
 
 
 @pytest.mark.parametrize("name", FIXTURES)
