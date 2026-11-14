@@ -1,5 +1,5 @@
 """Ereignis-Fixtures für Sender ohne Vertragsdatei: llm.run, budget.warning, alert.firing, alert.resolved,
-review.completed, wiki.updated.
+review.started, review.failed, review.completed, wiki.updated.
 
 Quellen (nur gelesen, company-mcp/backend/src/main/java/de/papplic/ccr/):
 - llm.run: gateway/LlmRunEvent.java (fromLedger)
@@ -38,12 +38,14 @@ LLM_RUN_KEYS = {
 }
 BUDGET_WARNING_KEYS = {"tenant_id", "project_id", "year_month", "limit_eur", "spent_eur", "ratio"}
 ALERT_KEYS = {"alertname", "service", "severity", "fingerprint", "starts_at"}
-# pruefstand/events.py, build_review_completed_event (task_ref, merge_commit nur, wenn bekannt)
+# pruefstand/events.py (run_id korreliert den Lauf; task_ref und merge_commit nur, wenn bekannt)
 REVIEW_COMPLETED_KEYS = {
     "project", "commit_sha", "rule_version", "findings_total", "findings_by_severity", "report_sha256",
-    "task_ref", "merge_commit",
+    "run_id", "task_ref", "merge_commit",
 }
-REVIEW_COMPLETED_OPTIONAL = {"task_ref", "merge_commit"}
+REVIEW_COMPLETED_OPTIONAL = {"run_id", "task_ref", "merge_commit"}
+REVIEW_STARTED_KEYS = {"run_id"}
+REVIEW_FAILED_KEYS = {"run_id", "failure_code"}
 # openwiki/hub/server/src/events/wikiEvents.ts, buildWikiUpdatedEvent (spec_ref nur, wenn vorhanden)
 WIKI_UPDATED_KEYS = {"page", "revision", "spec_ref"}
 WIKI_UPDATED_OPTIONAL = {"spec_ref"}
@@ -57,6 +59,8 @@ FIXTURES = {
     "budget-warning.json": ("budget.warning", "company-mcp", BUDGET_WARNING_KEYS, "budget-warning.payload.schema.json"),
     "alert-firing.json": ("alert.firing", "alertmanager", ALERT_KEYS, "alert-firing.payload.schema.json"),
     "alert-resolved.json": ("alert.resolved", "alertmanager", ALERT_KEYS, "alert-resolved.payload.schema.json"),
+    "review-started.json": ("review.started", "pruefstand", REVIEW_STARTED_KEYS, "review-started.payload.schema.json"),
+    "review-failed.json": ("review.failed", "pruefstand", REVIEW_FAILED_KEYS, "review-failed.payload.schema.json"),
     "review-completed.json": ("review.completed", "pruefstand", REVIEW_COMPLETED_KEYS, "review-completed.payload.schema.json"),
     "wiki-updated.json": ("wiki.updated", "openwiki", WIKI_UPDATED_KEYS, "wiki-updated.payload.schema.json"),
     "release-deployed.json": (

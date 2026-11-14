@@ -5,6 +5,7 @@
   "trace_id": "9a4f2e7c1b8d4f06a3e5c7d9b1f24e68",
   "source": { "system": "pruefstand", "instance": "pruefstand-cli" },
   "payload": {
+    "run_id": "93000000-0000-4000-8000-000000000011",
     "project": "example/demo-service",
     "commit_sha": "3f9c2a1b7d4e6f80a1c2b3d4e5f60718293a4b5c",
     "rule_version": "prototype-1",

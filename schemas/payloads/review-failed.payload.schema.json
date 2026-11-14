@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "review-failed.payload.schema.json",
+  "title": "Payload review.failed (vorläufig)",
+  "description": "Sanitiser Fehlercode ohne Exception-Text, Pfade, Prompts oder Nutzdaten.",
+  "$comment": "vorläufig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["run_id", "failure_code"],
+  "properties": {
+    "run_id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "failure_code": {
+      "type": "string",
+      "enum": ["REPORT_INVALID", "IO_ERROR", "INTEGRATION_ERROR", "HANDOFF_DELIVERY_FAILED", "VALIDATION_ERROR", "UNEXPECTED_ERROR"]
+    }
+  }
+}

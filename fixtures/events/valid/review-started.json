@@ -1,0 +1,8 @@
+{
+  "event_id": "93000000-0000-4000-8000-000000000001",
+  "event_type": "review.started",
+  "occurred_at": "2026-11-14T10:00:00Z",
+  "trace_id": "93000000000040008000000000000001",
+  "source": { "system": "pruefstand", "instance": "pruefstand-cli" },
+  "payload": { "run_id": "93000000-0000-4000-8000-000000000011" }
+}
