@@ -10,6 +10,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Instant;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -34,10 +35,16 @@ public final class JdbcOutboxStore implements OutboxStore {
     private static final String DUE =
             "SELECT event_id, payload, next_attempt_at, attempts, dead_letter FROM sdlc_outbox "
                     + "WHERE dead_letter = FALSE AND next_attempt_at <= ? "
+                    + "AND (claimed_until IS NULL OR claimed_until <= ?) "
                     + "ORDER BY next_attempt_at, created_at, event_id LIMIT ?";
+    private static final String CLAIM_DUE =
+            "SELECT event_id, payload, next_attempt_at, attempts, dead_letter FROM sdlc_outbox "
+                    + "WHERE dead_letter = FALSE AND next_attempt_at <= ? "
+                    + "AND (claimed_until IS NULL OR claimed_until <= ?) "
+                    + "ORDER BY next_attempt_at, created_at, event_id LIMIT ? FOR UPDATE SKIP LOCKED";
     private static final String DELETE = "DELETE FROM sdlc_outbox WHERE event_id = ?";
-    private static final String RESCHEDULE = "UPDATE sdlc_outbox SET attempts = ?, next_attempt_at = ? WHERE event_id = ?";
-    private static final String DEAD_LETTER = "UPDATE sdlc_outbox SET dead_letter = TRUE WHERE event_id = ?";
+    private static final String RESCHEDULE = "UPDATE sdlc_outbox SET attempts = ?, next_attempt_at = ?, claimed_until = NULL WHERE event_id = ?";
+    private static final String DEAD_LETTER = "UPDATE sdlc_outbox SET dead_letter = TRUE, claimed_until = NULL WHERE event_id = ?";
 
     private final DataSource dataSource;
 
@@ -73,7 +80,8 @@ public final class JdbcOutboxStore implements OutboxStore {
     public List<OutboxEntry> due(Instant now, int limit) {
         try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(DUE)) {
             ps.setObject(1, toOffsetDateTime(now));
-            ps.setInt(2, limit);
+            ps.setObject(2, toOffsetDateTime(now));
+            ps.setInt(3, limit);
             List<OutboxEntry> due = new ArrayList<>();
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -88,6 +96,51 @@ public final class JdbcOutboxStore implements OutboxStore {
             return due;
         } catch (SQLException e) {
             throw new OutboxStoreException("Fällige Einträge konnten nicht gelesen werden", e);
+        }
+    }
+
+    @Override
+    public List<OutboxEntry> claimDue(Instant now, int limit, Duration leaseDuration) {
+        Objects.requireNonNull(now, "now fehlt");
+        Objects.requireNonNull(leaseDuration, "leaseDuration fehlt");
+        if (limit < 0 || leaseDuration.isZero() || leaseDuration.isNegative()) {
+            throw new IllegalArgumentException("limit must be non-negative and leaseDuration positive");
+        }
+        if (limit == 0) {
+            return List.of();
+        }
+        OffsetDateTime leaseEnd = toOffsetDateTime(now.plus(leaseDuration));
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                List<OutboxEntry> claimed = new ArrayList<>();
+                try (PreparedStatement select = connection.prepareStatement(CLAIM_DUE)) {
+                    select.setObject(1, toOffsetDateTime(now));
+                    select.setObject(2, toOffsetDateTime(now));
+                    select.setInt(3, limit);
+                    try (ResultSet rs = select.executeQuery()) {
+                        while (rs.next()) {
+                            claimed.add(readEntry(rs));
+                        }
+                    }
+                }
+                try (PreparedStatement update = connection.prepareStatement(
+                        "UPDATE sdlc_outbox SET claimed_until = ? WHERE event_id = ?")) {
+                    for (OutboxEntry entry : claimed) {
+                        update.setObject(1, leaseEnd);
+                        update.setObject(2, entry.eventId());
+                        update.addBatch();
+                    }
+                    update.executeBatch();
+                }
+                connection.commit();
+                return claimed;
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new OutboxStoreException("Faellige Eintraege konnten nicht beansprucht werden", e);
         }
     }
 
@@ -123,6 +176,15 @@ public final class JdbcOutboxStore implements OutboxStore {
         } catch (SQLException e) {
             throw new OutboxStoreException(errorMessage, e);
         }
+    }
+
+    private static OutboxEntry readEntry(ResultSet rs) throws SQLException {
+        return new OutboxEntry(
+                rs.getObject("event_id", UUID.class),
+                rs.getString("payload"),
+                rs.getObject("next_attempt_at", OffsetDateTime.class).toInstant(),
+                rs.getInt("attempts"),
+                rs.getBoolean("dead_letter"));
     }
 
     private static OffsetDateTime toOffsetDateTime(Instant instant) {

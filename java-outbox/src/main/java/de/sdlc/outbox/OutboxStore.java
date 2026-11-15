@@ -1,6 +1,7 @@
 package de.sdlc.outbox;
 
 import java.time.Instant;
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,6 +16,9 @@ public interface OutboxStore {
 
     /** Fällige, nicht als Dead-Letter markierte Einträge, älteste zuerst. */
     List<OutboxEntry> due(Instant now, int limit);
+
+    /** Atomically leases due entries to one relay instance; expired leases are reclaimable. */
+    List<OutboxEntry> claimDue(Instant now, int limit, Duration leaseDuration);
 
     /** Nach 2xx entfernen. */
     void delete(UUID eventId);

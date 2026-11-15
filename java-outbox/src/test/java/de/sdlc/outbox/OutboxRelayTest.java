@@ -24,7 +24,7 @@ class OutboxRelayTest {
     void receiver_503_keeps_entry_and_redelivers_later_then_deletes_it() {
         UUID id = UUID.randomUUID();
         store.enqueue(new OutboxEntry(id, "{\"x\":1}", clock.instant()));
-        ScriptedSender sender = new ScriptedSender(SendResult.RETRY, SendResult.DELIVERED);
+        ScriptedSender sender = new ScriptedSender(SendResult.RETRY, SendResult.ACCEPTED);
         OutboxRelay relay = new OutboxRelay(store, sender, clock);
 
         assertEquals(0, relay.runOnce(), "503 darf nicht als zugestellt zählen");
@@ -40,7 +40,7 @@ class OutboxRelayTest {
     void failed_entry_is_not_retried_before_its_backoff_has_passed() {
         UUID id = UUID.randomUUID();
         store.enqueue(new OutboxEntry(id, "{}", clock.instant()));
-        ScriptedSender sender = new ScriptedSender(SendResult.RETRY, SendResult.DELIVERED);
+        ScriptedSender sender = new ScriptedSender(SendResult.RETRY, SendResult.ACCEPTED);
         OutboxRelay relay = new OutboxRelay(store, sender, clock);
 
         relay.runOnce();
@@ -74,6 +74,16 @@ class OutboxRelayTest {
     }
 
     @Test
+    void duplicate_receipt_is_success_only_when_receipt_event_id_matches() {
+        UUID id = UUID.randomUUID();
+        store.enqueue(new OutboxEntry(id, "{}", clock.instant()));
+        ScriptedSender sender = new ScriptedSender(SendResult.DUPLICATE);
+
+        assertEquals(1, new OutboxRelay(store, sender, clock).runOnce());
+        assertFalse(store.contains(id));
+    }
+
+    @Test
     void backoff_grows_with_attempts_and_is_capped() {
         assertEquals(Duration.ofSeconds(2), OutboxRelay.backoff(1));
         assertEquals(Duration.ofSeconds(4), OutboxRelay.backoff(2));
@@ -85,15 +95,15 @@ class OutboxRelayTest {
     static final class ScriptedSender implements EventSender {
         private final List<SendResult> script = new ArrayList<>();
         int calls;
-
         ScriptedSender(SendResult... results) {
             script.addAll(List.of(results));
         }
 
         @Override
-        public SendResult send(String payload) {
+        public DeliveryResult send(UUID expectedEventId, String payload) {
             calls++;
-            return script.isEmpty() ? SendResult.DELIVERED : script.removeFirst();
+            SendResult status = script.isEmpty() ? SendResult.ACCEPTED : script.removeFirst();
+            return status == SendResult.RETRY ? DeliveryResult.retry() : new DeliveryResult(status, expectedEventId);
         }
     }
 

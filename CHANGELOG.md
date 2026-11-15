@@ -11,7 +11,7 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Ereignis-Fixtures unter `fixtures/events/` für `test.completed`, `release.deployed`, `release.rolled_back`, `alert.firing`, `alert.resolved`, `budget.warning`, `llm.run`, `review.completed` und `wiki.updated`. Ungültige Fixtures prüfen den Umschlag (Event-ID, Trace-ID).
 - Payload-Schemas unter `schemas/payloads/` für neun Ereignistypen. Vorläufig: Die Spec legt die Payloads noch nicht fest.
 - Registry-Vertragstests erfassen nun auch die vom GitHub-Deploy-Workflow gesendeten Schlüssel für `release.deployed` und `release.rolled_back`; die Payloads bleiben bis zur formalen WS-06/WS-22-Abstimmung als vorläufig markiert.
-- `java-outbox/` (Maven `de.sdlc:sdlc-outbox`, 0.1.0): Outbox für Java-Absender mit Relay, exponentiellem Backoff, Dead-Letter bei Ablehnung, In-Memory- und JDBC-Speicher. Nicht veröffentlicht.
+- `java-outbox/` (Maven `de.sdlc:sdlc-outbox`, 0.2.0): versionierbares, noch nicht veroeffentlichtes Artefakt fuer Java-Absender; JDBC-Leases ueber `FOR UPDATE SKIP LOCKED`, Receipt-Event-ID-Pruefung, exponentieller Backoff, Dead-Letter und Tag-ausgeloestes GitHub-Package-Publishing.
 
 ### Geändert
 - `schemas/agent-handoff.schema.json`: neues optionales Feld `source.merge_commit` (Hex, 7 bis 64 Zeichen, nur Kleinbuchstaben). Bestehende Dokumente bleiben gültig. Tests für gültige und ungültige Werte.
