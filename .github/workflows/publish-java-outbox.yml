@@ -1,0 +1,38 @@
+name: Publish Java Outbox
+
+on:
+  push:
+    tags:
+      - "sdlc-outbox-v*"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: java-outbox/pom.xml
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+      - name: Verify tag matches artifact version
+        shell: bash
+        run: |
+          version="$(mvn -q -f java-outbox/pom.xml help:evaluate -Dexpression=project.version -DforceStdout)"
+          expected="sdlc-outbox-v${version}"
+          if [ "${GITHUB_REF_NAME}" != "${expected}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match artifact version ${version}."
+            exit 1
+          fi
+      - name: Verify and publish package
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: mvn -B -f java-outbox/pom.xml deploy

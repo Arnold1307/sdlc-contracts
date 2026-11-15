@@ -16,7 +16,7 @@ Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, Pontix und Pipeline. Di
 - `fixtures/events/`: Ereignis-Fixtures (`valid/`, `invalid/`) gegen den Umschlag und die Payload-Schemas
 - `fixtures/evidence/`: Nachweis-Fixtures (`valid/`, `invalid/`) für `sdlc-evidence/v1`
 - `python/src/sdlc_contracts/evidence_cli.py`: CLI `sdlc-evidence verify <nachweis.json> [--previous <voriger-nachweis.json>]`. Prüft Hash, Verkettung mit dem Vorgänger und Status gegen Lücken. Exit 0 = in Ordnung, 1 = Befund, 2 = Aufruffehler. Die Prüfung gegen SpecLab ist nicht enthalten.
-- `java-outbox/`: Outbox für Java-Absender (Maven `de.sdlc:sdlc-outbox`, Version 0.1.0). Relay mit exponentiellem Backoff (Obergrenze 5 Minuten), Dead-Letter bei Ablehnung, In-Memory- und JDBC-Speicher (`sdlc-outbox-schema.sql`). Wird nicht veröffentlicht.
+- `java-outbox/`: Maven-Artefakt `de.sdlc:sdlc-outbox:0.2.0` mit atomaren PostgreSQL-Leases (`SKIP LOCKED`), Receipt-Korrelation, Backoff und Dead-Letter. GitHub-Package-Publishing ist fuer explizite Versionstags vorbereitet, aber die Version ist nicht veroeffentlicht.
 - `tools/rechecksum.py`: setzt `checksum` in einer Spec-Datei neu (nur zum Erstellen von Fixtures)
 - `tests/`: Prüfung, dass Fixtures zu den Schemas passen (Factory-Spec, Ereignisse, Handoff)
 
@@ -43,7 +43,7 @@ Die Java- und Python-Parser liegen in `java/` und `python/` (Paket `sdlc_contrac
 
 ## Einbinden
 
-Die Pakete werden bei einem Tag `v*` veröffentlicht (Workflow `.github/workflows/release.yml`).
+Die Contracts-Pakete werden bei einem Tag `v*` veroeffentlicht (Workflow `.github/workflows/release.yml`). Der Outbox-Client wird getrennt erst bei einem ausdruecklichen Tag `sdlc-outbox-v<version>` veroeffentlicht (`.github/workflows/publish-java-outbox.yml`).
 
 ### Maven (Java)
 
