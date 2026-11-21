@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "wiki-updated.payload.schema.json",
   "title": "Payload wiki.updated (vorläufig)",
-  "description": "Payload des Ereignisses wiki.updated: company-brain (Modul wiki) hat eine Wiki-Seite geschrieben. Form vom früheren Code-Wiki-Sender übernommen; company-brain sendet das Ereignis noch nicht. spec_ref ist optional und fehlt, wenn die Seite keinen gültigen Spec-Bezug hat. VORLÄUFIG: Die Spec legt das Payload nicht fest.",
+  "description": "Payload des Ereignisses wiki.updated: company-brain (Modul wiki, POST /api/local/pages) hat eine Wiki-Seite geschrieben. spec_ref ist optional und fehlt, wenn die Seite keinen gültigen Spec-Bezug hat. VORLÄUFIG: Die Spec legt das Payload nicht fest.",
   "$comment": "vorläufig",
   "type": "object",
   "additionalProperties": false,
