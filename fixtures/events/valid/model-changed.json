@@ -1,0 +1,14 @@
+{
+  "event_id": "b7c2e4a1-9d30-4f6b-8a15-2e6c0d4f8a93",
+  "event_type": "model.changed",
+  "occurred_at": "2026-11-21T16:05:00Z",
+  "trace_id": "4e8b1c7d9a2f4056b3e1d8c7a5f20916",
+  "source": { "system": "company-mcp", "instance": "gateway-1" },
+  "payload": {
+    "tenant_id": "7e2a9d41-3b6c-4f08-a1e5-d2c4b8f09a36",
+    "alias": "standard",
+    "data_classification": "INTERNAL",
+    "old_model_id": "gpt-4o",
+    "new_model_id": "gpt-4.1"
+  }
+}

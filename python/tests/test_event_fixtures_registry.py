@@ -1,9 +1,10 @@
-"""Ereignis-Fixtures für Sender ohne Vertragsdatei: llm.run, budget.warning, alert.firing, alert.resolved,
+"""Ereignis-Fixtures für Sender ohne Vertragsdatei: llm.run, budget.warning, model.changed, alert.firing, alert.resolved,
 review.started, review.failed, review.completed, wiki.updated.
 
 Quellen (nur gelesen, company-mcp/backend/src/main/java/de/papplic/ccr/):
 - llm.run: gateway/LlmRunEvent.java (fromLedger)
 - budget.warning: gateway/BudgetGuard.java (warningEnvelope)
+- model.changed: gateway/ModelChangedPublisher.java (envelope)
 - alert.firing, alert.resolved: incidents/AlertmanagerEventMapper.java
 Quellen (nur gelesen, Workspace):
 - review.completed: Pipeline/src/pruefstand/events.py (build_review_completed_event)
@@ -38,6 +39,7 @@ LLM_RUN_KEYS = {
     "completion_tokens", "cost_eur", "duration_ms", "status",
 }
 BUDGET_WARNING_KEYS = {"tenant_id", "project_id", "year_month", "limit_eur", "spent_eur", "ratio"}
+MODEL_CHANGED_KEYS = {"tenant_id", "alias", "data_classification", "old_model_id", "new_model_id"}
 ALERT_KEYS = {"alertname", "service", "severity", "fingerprint", "starts_at"}
 # pruefstand/events.py (run_id korreliert den Lauf; task_ref und merge_commit nur, wenn bekannt)
 REVIEW_COMPLETED_KEYS = {
@@ -58,6 +60,7 @@ RELEASE_ROLLED_BACK_KEYS = {"release_id", "environment", "from_version", "to_ver
 FIXTURES = {
     "llm-run.json": ("llm.run", "company-mcp", LLM_RUN_KEYS, "llm-run.payload.schema.json"),
     "budget-warning.json": ("budget.warning", "company-mcp", BUDGET_WARNING_KEYS, "budget-warning.payload.schema.json"),
+    "model-changed.json": ("model.changed", "company-mcp", MODEL_CHANGED_KEYS, "model-changed.payload.schema.json"),
     "alert-firing.json": ("alert.firing", "alertmanager", ALERT_KEYS, "alert-firing.payload.schema.json"),
     "alert-resolved.json": ("alert.resolved", "alertmanager", ALERT_KEYS, "alert-resolved.payload.schema.json"),
     "review-started.json": ("review.started", "pruefstand", REVIEW_STARTED_KEYS, "review-started.payload.schema.json"),
