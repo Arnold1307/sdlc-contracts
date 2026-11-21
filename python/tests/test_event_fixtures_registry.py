@@ -7,7 +7,8 @@ Quellen (nur gelesen, company-mcp/backend/src/main/java/de/papplic/ccr/):
 - alert.firing, alert.resolved: incidents/AlertmanagerEventMapper.java
 Quellen (nur gelesen, Workspace):
 - review.completed: Pipeline/src/pruefstand/events.py (build_review_completed_event)
-- wiki.updated: openwiki/hub/server/src/events/wikiEvents.ts (buildWikiUpdatedEvent)
+- wiki.updated: geplanter Sender company-brain, Modul wiki (Form unverändert vom früheren Code-Wiki-Sender
+  übernommen; company-brain sendet das Ereignis noch nicht)
 - release.deployed, release.rolled_back: sdlc-plattform/.github/workflows/deploy.yml (jq payload builders)
 
 Jede Fixture muss gegen sdlc-event-v1.schema.json passen, ihr Payload gegen das vorläufige Payload-Schema
@@ -46,7 +47,7 @@ REVIEW_COMPLETED_KEYS = {
 REVIEW_COMPLETED_OPTIONAL = {"run_id", "task_ref", "merge_commit"}
 REVIEW_STARTED_KEYS = {"run_id"}
 REVIEW_FAILED_KEYS = {"run_id", "failure_code"}
-# openwiki/hub/server/src/events/wikiEvents.ts, buildWikiUpdatedEvent (spec_ref nur, wenn vorhanden)
+# company-brain, Modul wiki (geplant; spec_ref nur, wenn vorhanden)
 WIKI_UPDATED_KEYS = {"page", "revision", "spec_ref"}
 WIKI_UPDATED_OPTIONAL = {"spec_ref"}
 # Release payloads are produced by sdlc-plattform/.github/workflows/deploy.yml.
@@ -62,7 +63,7 @@ FIXTURES = {
     "review-started.json": ("review.started", "pruefstand", REVIEW_STARTED_KEYS, "review-started.payload.schema.json"),
     "review-failed.json": ("review.failed", "pruefstand", REVIEW_FAILED_KEYS, "review-failed.payload.schema.json"),
     "review-completed.json": ("review.completed", "pruefstand", REVIEW_COMPLETED_KEYS, "review-completed.payload.schema.json"),
-    "wiki-updated.json": ("wiki.updated", "openwiki", WIKI_UPDATED_KEYS, "wiki-updated.payload.schema.json"),
+    "wiki-updated.json": ("wiki.updated", "company-brain", WIKI_UPDATED_KEYS, "wiki-updated.payload.schema.json"),
     "release-deployed.json": (
         "release.deployed", "github-actions", RELEASE_DEPLOYED_KEYS, "release-deployed.payload.schema.json"
     ),
