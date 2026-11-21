@@ -3,7 +3,7 @@
   "event_type": "wiki.updated",
   "occurred_at": "2026-11-13T19:20:00.000Z",
   "trace_id": "e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6",
-  "source": { "system": "openwiki", "instance": "hub" },
+  "source": { "system": "company-brain", "instance": "wiki" },
   "spec_ref": {
     "ref": "example/spec-passwd-reset",
     "version": 2,
