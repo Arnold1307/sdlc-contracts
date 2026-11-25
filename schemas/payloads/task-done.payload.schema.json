@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task-done.payload.schema.json",
+  "title": "Payload task.done (vorläufig)",
+  "description": "Payload des Ereignisses task.done (WS-06 A-2): eine Aufgabe ist abgeschlossen, optional mit Commits und Merge-Commit. Form nach company-mcp evidence/EvidenceBuilder. VORLÄUFIG: Die Spec legt das Payload nicht fest.",
+  "$comment": "vorläufig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_ref", "commits"],
+  "properties": {
+    "task_ref": { "type": "string", "minLength": 1 },
+    "commits": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[0-9a-f]{7,64}$" }
+    },
+    "merge_commit": { "type": ["string", "null"], "pattern": "^[0-9a-f]{7,64}$" }
+  }
+}

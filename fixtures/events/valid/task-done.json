@@ -1,0 +1,17 @@
+{
+  "event_id": "6a1f9c22-4d7b-4e85-9a11-7e3c5b8d2f44",
+  "event_type": "task.done",
+  "occurred_at": "2026-11-25T11:30:00Z",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "source": { "system": "actor", "instance": "actor-1" },
+  "spec_ref": {
+    "ref": "WS-01",
+    "version": 3,
+    "checksum": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+  },
+  "payload": {
+    "task_ref": "TASK-101",
+    "commits": ["a1b2c3d", "e4f5a6b"],
+    "merge_commit": "9f2c4a1b"
+  }
+}

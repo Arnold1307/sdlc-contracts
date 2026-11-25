@@ -1,0 +1,13 @@
+{
+  "event_id": "8e3b5d19-2f6a-4c78-a340-1b9e4d2c6a88",
+  "event_type": "review.feedback",
+  "occurred_at": "2026-11-25T11:15:00Z",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "source": { "system": "actor", "instance": "actor-1" },
+  "payload": {
+    "task_ref": "TASK-101",
+    "id": "F-001",
+    "decision": "accepted",
+    "by": "review@example.org"
+  }
+}
