@@ -1,0 +1,12 @@
+{
+  "event_id": "9f4c6e20-3a7b-4d89-b451-2c0f5e3d7b99",
+  "event_type": "merge.approved",
+  "occurred_at": "2026-11-25T11:25:00Z",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "source": { "system": "actor", "instance": "actor-1" },
+  "payload": {
+    "task_ref": "TASK-101",
+    "merge_commit": "9f2c4a1b",
+    "approved_by": "freigabe@example.org"
+  }
+}
