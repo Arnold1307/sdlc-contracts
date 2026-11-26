@@ -64,3 +64,14 @@ def test_tampered_field_changes_hash():
     tampered = copy.deepcopy(doc)
     tampered["changes"][0]["review_report"]["findings"]["high"] = 0
     assert _canonical_hash(tampered) != doc["integrity"]["hash"]
+
+
+def test_e2e_not_passed_gap_code_is_accepted_by_schema():
+    doc = _load(ROOT / "fixtures" / "evidence" / "valid" / "with-gaps.json")
+    doc["gaps"].append({
+        "code": "E2E_NOT_PASSED",
+        "subject": "TASK-1 / bbbbbbb",
+        "reason": "E2E-Teststufe fehlt oder fehlgeschlagen",
+    })
+    doc["integrity"]["hash"] = _canonical_hash(doc)
+    VALIDATOR.validate(doc)
