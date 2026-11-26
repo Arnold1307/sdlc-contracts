@@ -199,7 +199,8 @@
               "MERGE_WITHOUT_REVIEW_REPORT",
               "MERGE_WITHOUT_HUMAN_APPROVAL",
               "CRITERION_WITHOUT_EVIDENCE",
-              "SPEC_WITHOUT_APPROVAL"
+              "SPEC_WITHOUT_APPROVAL",
+              "E2E_NOT_PASSED"
             ]
           },
           "subject": { "type": "string", "minLength": 1 },
