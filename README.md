@@ -11,7 +11,7 @@ Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, Pontix und Pipeline. Di
   - `sdlc-event-v1.schema.json` und `sdlc-receipt-v1.schema.json`: Ereignis-Umschlag und Empfangsbestätigung
   - `sdlc-evidence-v1.schema.json`: Nachweis pro Release, `sdlc-evidence/v1` (WS-06). Enthält nur Hashes und Metadaten, keine Prompt- oder Quellcodeinhalte.
   - `agent-handoff.schema.json`: Übergabe Pruefstand an Agenten-Review. Optionales Feld `source.merge_commit` (Hex, 7 bis 64 Zeichen).
-  - `payloads/`: Payload-Schemas für neun Ereignistypen (`llm.run`, `budget.warning`, `alert.firing`, `alert.resolved`, `review.completed`, `wiki.updated`, `test.completed`, `release.deployed`, `release.rolled_back`). **Vorläufig:** Die Spec legt die Payloads noch nicht fest.
+  - `payloads/`: Payload-Schemas für 16 Ereignistypen: `llm.run`, `budget.warning`, `model.changed`, `alert.firing`, `alert.resolved`, `review.started`, `review.completed`, `review.failed`, `review.feedback`, `wiki.updated`, `test.completed`, `release.deployed`, `release.rolled_back`, `task.created`, `task.done`, `merge.approved`.
 - `fixtures/factory-spec/`: Konformitätsdateien. Gültige Specs mit `*.expected.json`, ungültige mit `*.error`
 - `fixtures/events/`: Ereignis-Fixtures (`valid/`, `invalid/`) gegen den Umschlag und die Payload-Schemas
 - `fixtures/evidence/`: Nachweis-Fixtures (`valid/`, `invalid/`) für `sdlc-evidence/v1`
