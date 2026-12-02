@@ -1,0 +1,47 @@
+{
+  "format": "factory-spec/v1",
+  "ref": "SPEC-20",
+  "title": "API mit OIDC und Risikoanalyse",
+  "version": 1,
+  "state": "approved",
+  "checksum": "sha256:35fde78d3ec160e097158d80bd4f26d7f09ed18dbb3f59bfc5648d7acf9e3881",
+  "goal": "Geschützte HTTP-Endpunkte mit dokumentierten Architekturentscheidungen und Risiken bereitstellen.",
+  "non_goals": [
+    "Keine Ablösung des bestehenden Identitätsanbieters"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AK-1",
+      "given": "ein authentifizierter Aufrufer mit gültigem Token",
+      "when": "er den geschützten Endpunkt aufruft",
+      "then": "liefert der Dienst den Status 200",
+      "critical": true
+    }
+  ],
+  "background": "Spec mit vollständigem Design-Abschnitt gemäß WS-20.",
+  "ticket_plan": [],
+  "design": {
+    "adrs": [
+      "ADR-001",
+      "ADR-003"
+    ],
+    "interfaces": [
+      "POST /api/v1/protected/items (JSON, Bearer PAT)",
+      "Event outbound: spec.approved (sdlc-event/v1)"
+    ],
+    "risks": [
+      {
+        "threat": "Spoofing über gefälschtes Token",
+        "impact": "hoch",
+        "mitigation": "OIDC-Signatur und Issuer prüfen",
+        "owner": "Security-Team"
+      },
+      {
+        "threat": "Information Disclosure im Fehlertext",
+        "impact": "mittel",
+        "mitigation": "Keine Stacktraces im JSON-Body",
+        "owner": "Backend-Team"
+      }
+    ]
+  }
+}

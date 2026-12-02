@@ -1,6 +1,6 @@
 # factory-spec/v1 – Formatbeschreibung
 
-Status: normativ · Version 2.0.0 · Gilt für Markdown-Dateien, die zwischen SpecLab, ACTOR, ai-learning, Pontix und Pipeline übergeben werden.
+Status: normativ · Version 2.1.0 · Gilt für Markdown-Dateien, die zwischen SpecLab, ACTOR, ai-learning, Pontix und Pipeline übergeben werden.
 
 Dieses Dokument ist die Quelle. Die Konformitätsdateien unter `fixtures/factory-spec/` sind die Prüfung dafür. Jede Implementierung muss alle gültigen Fixtures in das kanonische Modell überführen und alle ungültigen mit dem angegebenen Fehlercode ablehnen.
 
@@ -66,6 +66,7 @@ Abschnitte beginnen mit `## ` und enden an der nächsten Zeile, die mit `## ` be
 | `## Ziel` | ja | Getrimmter Rohtext. Leer oder fehlend → Fehler. |
 | `## Nicht-Ziele` | nein | Zeilen `- …`; jede wird ohne `- ` übernommen. Leerer Abschnitt → `[]`. |
 | `## Akzeptanzkriterien` | ja | Mindestens ein Kriterium, siehe 1.3. |
+| `## Design` | nein | Optionaler Abschnitt für Architektur/Risiken (`### ADRs`, `### Schnittstellen`, `### Risiken`), siehe 1.5. |
 | `## Hintergrund` | nein | Getrimmter Rohtext. Fehlt der Abschnitt, ist der Hintergrund `null`. |
 | `## Ticket-Plan` | nein | Positionen `### TP-<n>`, siehe 1.4. Fehlt der Abschnitt oder ist er leer → `[]`. |
 
@@ -109,6 +110,16 @@ Regeln:
 - `Blockiert durch` verweist nur auf andere `TP-<n>` derselben Datei. Selbstbezug, unbekannte IDs oder Zyklen → `TICKET_PLAN_INVALID`.
 - Fehlt `## Ticket-Plan`, ist der Plan leer (`[]`). Ein vorhandener, aber leerer Abschnitt ist ebenfalls `[]`, kein Fehler.
 - Ein `### Ticket-Plan (SpecLab-Snapshot)` unter `## Hintergrund` gehört zum Freitext des Hintergrunds und ist kein `## Ticket-Plan`.
+
+### 1.5 Design (WS-20, ab Version 2.1.0)
+
+Der optionale Abschnitt `## Design` dokumentiert Architekturbezug, Schnittstellen und Risiken (STRIDE light):
+
+- `### ADRs`: Aufzählung `- ADR-<NNN> ...` — die erkannten IDs `ADR-<NNN>` werden dedupliziert in Dateireihenfolge in `design.adrs` übernommen.
+- `### Schnittstellen`: Aufzählung `- <Text>` — jeder nichtleere Listenpunkt in `design.interfaces`.
+- `### Risiken`: Markdown-Tabelle mit Spalten `Bedrohung | Schwere | Maßnahme | Owner` — Zeilen werden in `design.risks` als `{threat, impact, mitigation, owner}` übernommen.
+
+Fehlt `## Design`, ist `design` im Modell `null` (und im JSON weggelassen). Ist der Abschnitt leer vorhanden, sind die drei Listen leer (`[]`).
 
 ## 2. Prüfsumme
 

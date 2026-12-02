@@ -32,7 +32,7 @@ def _schema():
 def test_every_expected_json_matches_schema():
     schema = _schema()
     expected_files = sorted(VALID_DIR.glob("*.expected.json"))
-    assert len(expected_files) == 7
+    assert len(expected_files) == 8
     for expected in expected_files:
         jsonschema.validate(json.loads(expected.read_text("utf-8")), schema)
 

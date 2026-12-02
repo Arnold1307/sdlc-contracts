@@ -75,3 +75,14 @@ def test_e2e_not_passed_gap_code_is_accepted_by_schema():
     })
     doc["integrity"]["hash"] = _canonical_hash(doc)
     VALIDATOR.validate(doc)
+
+
+def test_threat_model_missing_gap_code_is_accepted_by_schema():
+    doc = _load(ROOT / "fixtures" / "evidence" / "valid" / "with-gaps.json")
+    doc["gaps"].append({
+        "code": "THREAT_MODEL_MISSING",
+        "subject": "SPEC-20",
+        "reason": "Pflicht-Bedrohungsmodell (Risiken) fehlt in der Spec",
+    })
+    doc["integrity"]["hash"] = _canonical_hash(doc)
+    VALIDATOR.validate(doc)

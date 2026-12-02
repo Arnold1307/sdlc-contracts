@@ -58,6 +58,11 @@ WIKI_UPDATED_OPTIONAL = {"spec_ref"}
 # Release payloads are produced by sdlc-plattform/.github/workflows/deploy.yml.
 RELEASE_DEPLOYED_KEYS = {"release_id", "environment", "commit_range", "image_digest", "merged_tasks"}
 RELEASE_ROLLED_BACK_KEYS = {"release_id", "environment", "from_version", "to_version", "reason"}
+INCIDENT_CLOSED_KEYS = {
+    "incident_id", "severity", "summary", "ursache", "lehren", "betroffener_dienst",
+    "release_id", "spec_ref", "ticket_url", "behebung",
+}
+INCIDENT_CLOSED_OPTIONAL = {"release_id", "spec_ref", "ticket_url", "behebung"}
 
 # Dateiname: (event_type, source.system, Payload-Schlüssel, Payload-Schema)
 FIXTURES = {
@@ -82,11 +87,15 @@ FIXTURES = {
     "release-rolled-back.json": (
         "release.rolled_back", "github-actions", RELEASE_ROLLED_BACK_KEYS, "release-rolled-back.payload.schema.json"
     ),
+    "incident-closed.json": (
+        "incident.closed", "company-mcp", INCIDENT_CLOSED_KEYS, "incident-closed.payload.schema.json"
+    ),
 }
 # Optionale Payload-Schlüssel (fehlen im Payload, wenn der Sender sie nicht setzt)
 OPTIONAL_PAYLOAD_KEYS = {
     "wiki-updated.json": WIKI_UPDATED_OPTIONAL,
     "review-completed.json": REVIEW_COMPLETED_OPTIONAL,
+    "incident-closed.json": INCIDENT_CLOSED_OPTIONAL,
 }
 
 

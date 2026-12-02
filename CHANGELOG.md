@@ -5,7 +5,17 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unreleased]
 
+## [2.1.0] – 2026-12-02
+
 ### Hinzugefügt
+- Optionaler Abschnitt `## Design` in `factory-spec/v1` (WS-20 A-1): `### ADRs`, `### Schnittstellen`, `### Risiken` (STRIDE light), ergänzt in JSON Schema, Java-Parser (`DesignSection`, `DesignRisk`, abwärtskompatibler 11-Arg-Konstruktor auf `FactorySpec`), Python-Parser sowie Fixture `fixtures/factory-spec/valid/with-design.md`. Bestehende Specs ohne `## Design` behalten `null` und identisches kanonisches JSON.
+- `incident.closed`: vorläufiges Payload-Schema (`schemas/payloads/incident-closed.payload.schema.json`), gültiges Fixture (`fixtures/events/valid/incident-closed.json`) und Registry-Tests (WS-10 A-1).
+- `THREAT_MODEL_MISSING` als erlaubter Lücken-Code in `schemas/sdlc-evidence-v1.schema.json` (WS-20 A-6).
+
+### Versionen
+- Java `de.sdlc:sdlc-contracts`, Python `sdlc-contracts` und `docs/factory-spec-v1.md` auf `2.1.0` angehoben.
+
+### Übernommen aus Unreleased
 - `sdlc-evidence/v1`: Schema `schemas/sdlc-evidence-v1.schema.json` für den Nachweis pro Release (WS-06). Nur Hashes und Metadaten. Fixtures unter `fixtures/evidence/` (gültig und ungültig).
 - CLI `sdlc-evidence verify` im Python-Paket: prüft Hash, Verkettung mit dem Vorgänger (`--previous`) und Status gegen Lücken. Exit 0, 1 oder 2.
 - Ereignis-Fixtures unter `fixtures/events/` für `test.completed`, `release.deployed`, `release.rolled_back`, `alert.firing`, `alert.resolved`, `budget.warning`, `llm.run`, `review.completed` und `wiki.updated`. Ungültige Fixtures prüfen den Umschlag (Event-ID, Trace-ID).
