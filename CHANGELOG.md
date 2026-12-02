@@ -12,8 +12,10 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Payload-Schemas unter `schemas/payloads/` für neun Ereignistypen. Vorläufig: Die Spec legt die Payloads noch nicht fest.
 - Registry-Vertragstests erfassen nun auch die vom GitHub-Deploy-Workflow gesendeten Schlüssel für `release.deployed` und `release.rolled_back`; die Payloads bleiben bis zur formalen WS-06/WS-22-Abstimmung als vorläufig markiert.
 - `java-outbox/` (Maven `de.sdlc:sdlc-outbox`, 0.2.0): versionierbares, noch nicht veroeffentlichtes Artefakt fuer Java-Absender; JDBC-Leases ueber `FOR UPDATE SKIP LOCKED`, Receipt-Event-ID-Pruefung, exponentieller Backoff, Dead-Letter und Tag-ausgeloestes GitHub-Package-Publishing.
+- `skill.publish_requested`: vorläufiges Payload-Schema (`schemas/payloads/skill-publish-requested.payload.schema.json`), gültiges Event-Fixture (`fixtures/events/valid/skill-publish-requested.json`) und Registry-Vertragstests für `company-mcp` -> WS-11-Regressionstrigger.
 
 ### Geändert
+- `tests/test_event_fixtures.py` nach `tests/test_root_event_fixtures.py` umbenannt, um pytest-Modulkollisionen beim gemeinsamen Lauf von `tests/` und `python/tests/` zu vermeiden.
 - `schemas/agent-handoff.schema.json`: neues optionales Feld `source.merge_commit` (Hex, 7 bis 64 Zeichen, nur Kleinbuchstaben). Bestehende Dokumente bleiben gültig. Tests für gültige und ungültige Werte.
 - `review.completed`-Payload: optionale Felder `task_ref` und `merge_commit` (fehlen, wenn der Sender sie nicht kennt).
 - `fixtures/events/valid/spec-approved.json`: Testdaten nutzen die Beispieladresse `freigabe@example.org` statt einer echten Adresse (Datenschutz, WS-21 T5).

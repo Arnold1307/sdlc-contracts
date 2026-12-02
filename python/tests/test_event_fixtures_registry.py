@@ -40,6 +40,9 @@ LLM_RUN_KEYS = {
 }
 BUDGET_WARNING_KEYS = {"tenant_id", "project_id", "year_month", "limit_eur", "spent_eur", "ratio"}
 MODEL_CHANGED_KEYS = {"tenant_id", "alias", "data_classification", "old_model_id", "new_model_id"}
+SKILL_PUBLISH_REQUESTED_KEYS = {
+    "tenant_id", "submission_id", "submission_key", "skill_name", "proposed_version", "author_id",
+}
 ALERT_KEYS = {"alertname", "service", "severity", "fingerprint", "starts_at"}
 # pruefstand/events.py (run_id korreliert den Lauf; task_ref und merge_commit nur, wenn bekannt)
 REVIEW_COMPLETED_KEYS = {
@@ -61,6 +64,12 @@ FIXTURES = {
     "llm-run.json": ("llm.run", "company-mcp", LLM_RUN_KEYS, "llm-run.payload.schema.json"),
     "budget-warning.json": ("budget.warning", "company-mcp", BUDGET_WARNING_KEYS, "budget-warning.payload.schema.json"),
     "model-changed.json": ("model.changed", "company-mcp", MODEL_CHANGED_KEYS, "model-changed.payload.schema.json"),
+    "skill-publish-requested.json": (
+        "skill.publish_requested",
+        "company-mcp",
+        SKILL_PUBLISH_REQUESTED_KEYS,
+        "skill-publish-requested.payload.schema.json",
+    ),
     "alert-firing.json": ("alert.firing", "alertmanager", ALERT_KEYS, "alert-firing.payload.schema.json"),
     "alert-resolved.json": ("alert.resolved", "alertmanager", ALERT_KEYS, "alert-resolved.payload.schema.json"),
     "review-started.json": ("review.started", "pruefstand", REVIEW_STARTED_KEYS, "review-started.payload.schema.json"),
