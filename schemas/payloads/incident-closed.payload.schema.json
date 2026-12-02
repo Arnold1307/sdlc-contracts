@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "incident-closed.payload.schema.json",
+  "title": "Payload incident.closed (vorläufig)",
+  "description": "Payload des Ereignisses incident.closed (WS-10 A-1): abgeschlossener Produktions-Incident mit Ursache, Lehren und optionalem Release-/Spec-Bezug. VORLÄUFIG: Wird durch WS-10 festgelegt.",
+  "$comment": "status: vorläufig. Ändern nur mit Vermerk im Changelog, bis Sender und Empfänger denselben Stand haben.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "incident_id",
+    "severity",
+    "summary",
+    "ursache",
+    "lehren",
+    "betroffener_dienst"
+  ],
+  "properties": {
+    "incident_id": { "type": "string", "minLength": 1 },
+    "severity": {
+      "enum": ["P1", "P2", "P3", "P4", "critical", "high", "medium", "low"]
+    },
+    "summary": { "type": "string", "minLength": 1 },
+    "ursache": { "type": "string", "minLength": 1 },
+    "lehren": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "betroffener_dienst": { "type": "string", "minLength": 1 },
+    "release_id": { "type": "string", "minLength": 1 },
+    "spec_ref": { "type": "string", "minLength": 1 },
+    "ticket_url": { "type": "string", "minLength": 1 },
+    "behebung": { "type": "string", "minLength": 1 }
+  }
+}

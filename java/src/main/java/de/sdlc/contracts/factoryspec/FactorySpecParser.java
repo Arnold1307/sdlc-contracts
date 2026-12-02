@@ -26,6 +26,8 @@ public final class FactorySpecParser {
     private static final Pattern TP_HEADING = Pattern.compile("### TP-[0-9]+");
     private static final Pattern AK_ID = Pattern.compile("AK-[0-9]+");
     private static final Pattern TP_ID = Pattern.compile("TP-[0-9]+");
+    private static final Pattern ADR_ID = Pattern.compile("\\bADR-[0-9]+\\b");
+    private static final Pattern SEPARATOR_CELL = Pattern.compile(":?-{2,}:?");
     /** DOTALL, damit `.` wie in Python jedes Zeichen außer dem Zeilenende umfasst. */
     private static final Pattern FIELD = Pattern.compile(
             "- \\*\\*(Gegeben|Wenn|Dann|Kritisch)\\*\\*\\s*(.*)", Pattern.DOTALL);
@@ -113,6 +115,10 @@ public final class FactorySpecParser {
         List<TicketPlanItem> ticketPlan = ticketPlan(
                 sections.getOrDefault("Ticket-Plan", List.of()), criterionIds);
 
+        DesignSection design = sections.containsKey("Design")
+                ? designSection(sections.get("Design"))
+                : null;
+
         return new FactorySpec(
                 format,
                 fields.get("ref"),
@@ -124,7 +130,8 @@ public final class FactorySpecParser {
                 nonGoals,
                 criteria,
                 background,
-                ticketPlan);
+                ticketPlan,
+                design);
     }
 
     /** Ganzzahl ≥ 1; Werte oberhalb des int-Bereichs gelten als ungültig (siehe Bericht). */
@@ -326,6 +333,85 @@ public final class FactorySpecParser {
 
         detectCycles(blockedByById);
         return result;
+    }
+
+    /** Parst optionalen Abschnitt {@code ## Design} (WS-20 A-1). */
+    private static DesignSection designSection(List<String> lines) {
+        List<String> adrs = new ArrayList<>();
+        Set<String> seenAdrs = new HashSet<>();
+        List<String> interfaces = new ArrayList<>();
+        List<DesignRisk> risks = new ArrayList<>();
+        String sub = null;
+        for (String line : lines) {
+            String stripped = trim(line);
+            if (stripped.startsWith("### ")) {
+                sub = trim(stripped.substring(4));
+                continue;
+            }
+            if (sub == null || stripped.isEmpty()) {
+                continue;
+            }
+            if ("ADRs".equals(sub)) {
+                if (stripped.startsWith("- ")) {
+                    Matcher m = ADR_ID.matcher(stripped);
+                    while (m.find()) {
+                        String id = m.group();
+                        if (seenAdrs.add(id)) {
+                            adrs.add(id);
+                        }
+                    }
+                }
+            } else if ("Schnittstellen".equals(sub)) {
+                if (stripped.startsWith("- ")) {
+                    String item = trim(stripped.substring(2));
+                    if (!item.isEmpty()) {
+                        interfaces.add(item);
+                    }
+                }
+            } else if ("Risiken".equals(sub) && stripped.startsWith("|")) {
+                List<String> cells = parseTableCells(stripped);
+                if (cells.size() >= 4 && !isSeparatorRow(cells) && !isRiskHeader(cells)) {
+                    String threat = cells.get(0);
+                    String impact = cells.get(1);
+                    String mitigation = cells.get(2);
+                    String owner = cells.get(3);
+                    if (!threat.isEmpty() && !impact.isEmpty() && !mitigation.isEmpty() && !owner.isEmpty()) {
+                        risks.add(new DesignRisk(threat, impact, mitigation, owner));
+                    }
+                }
+            }
+        }
+        return new DesignSection(adrs, interfaces, risks);
+    }
+
+    private static List<String> parseTableCells(String line) {
+        String inner = line;
+        if (inner.startsWith("|")) {
+            inner = inner.substring(1);
+        }
+        if (inner.endsWith("|")) {
+            inner = inner.substring(0, inner.length() - 1);
+        }
+        String[] raw = inner.split("\\|", -1);
+        List<String> cells = new ArrayList<>(raw.length);
+        for (String part : raw) {
+            cells.add(trim(part));
+        }
+        return cells;
+    }
+
+    private static boolean isSeparatorRow(List<String> cells) {
+        for (String cell : cells) {
+            if (!cell.isEmpty() && !SEPARATOR_CELL.matcher(cell).matches()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isRiskHeader(List<String> cells) {
+        String first = cells.get(0).toLowerCase(java.util.Locale.ROOT);
+        return "bedrohung".equals(first) || "threat".equals(first);
     }
 
     private static List<String> splitIds(String raw) {

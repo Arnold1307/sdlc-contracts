@@ -3,6 +3,8 @@
 from sdlc_contracts.checksum import body_checksum
 from sdlc_contracts.factory_spec import (
     AcceptanceCriterion,
+    DesignRisk,
+    DesignSection,
     FactorySpec,
     FactorySpecError,
     TicketPlanItem,
@@ -10,10 +12,12 @@ from sdlc_contracts.factory_spec import (
     to_canonical_dict,
 )
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 __all__ = [
     "AcceptanceCriterion",
+    "DesignRisk",
+    "DesignSection",
     "FactorySpec",
     "FactorySpecError",
     "TicketPlanItem",

@@ -131,3 +131,18 @@ def test_version_zero_is_missing_field():
     with pytest.raises(FactorySpecError) as e:
         parse(_with_version("0"))
     assert e.value.code == "MISSING_FIELD"
+
+
+def test_missing_design_section_is_none_and_omitted_from_canonical():
+    spec = parse(_doc(_GOAL + _CRIT))
+    assert spec.design is None
+    from sdlc_contracts.factory_spec import to_canonical_dict
+    assert "design" not in to_canonical_dict(spec)
+
+
+def test_empty_design_section_produces_empty_lists():
+    spec = parse(_doc(_GOAL + _CRIT + "\n## Design\n\n"))
+    assert spec.design is not None
+    assert spec.design.adrs == ()
+    assert spec.design.interfaces == ()
+    assert spec.design.risks == ()

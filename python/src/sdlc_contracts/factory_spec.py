@@ -15,6 +15,8 @@ _AK_HEADING_RE = re.compile(r"### AK-[0-9]+")
 _TP_HEADING_RE = re.compile(r"### TP-[0-9]+")
 _AK_ID_RE = re.compile(r"AK-[0-9]+")
 _TP_ID_RE = re.compile(r"TP-[0-9]+")
+_ADR_ID_RE = re.compile(r"\bADR-[0-9]+\b")
+_SEPARATOR_CELL_RE = re.compile(r":?-{2,}:?")
 _FIELD_RE = re.compile(r"- \*\*(Gegeben|Wenn|Dann|Kritisch)\*\*\s*(.*)")
 _TP_FIELD_RE = re.compile(
     r"- \*\*(Titel|Requirement|Aktion|Szenarien|Blockiert durch|Ticket)\*\*\s*(.*)"
@@ -50,6 +52,21 @@ class TicketPlanItem:
 
 
 @dataclass(frozen=True)
+class DesignRisk:
+    threat: str
+    impact: str
+    mitigation: str
+    owner: str
+
+
+@dataclass(frozen=True)
+class DesignSection:
+    adrs: tuple[str, ...]
+    interfaces: tuple[str, ...]
+    risks: tuple[DesignRisk, ...]
+
+
+@dataclass(frozen=True)
 class FactorySpec:
     format: str
     ref: str
@@ -62,6 +79,7 @@ class FactorySpec:
     acceptance_criteria: tuple[AcceptanceCriterion, ...]
     background: str | None
     ticket_plan: tuple[TicketPlanItem, ...]
+    design: DesignSection | None = None
 
     def require_approved(self) -> "FactorySpec":
         if self.state != "approved":
@@ -127,6 +145,7 @@ def parse(text: str) -> FactorySpec:
 
     criterion_ids = {c.id for c in criteria}
     ticket_plan = _ticket_plan(sections.get("Ticket-Plan", []), criterion_ids)
+    design = _design_section(sections["Design"]) if "Design" in sections else None
 
     return FactorySpec(
         format=fmt,
@@ -140,12 +159,13 @@ def parse(text: str) -> FactorySpec:
         acceptance_criteria=criteria,
         background=background,
         ticket_plan=ticket_plan,
+        design=design,
     )
 
 
 def to_canonical_dict(spec: FactorySpec) -> dict:
     """Kanonisches Modell wie in `schemas/factory-spec-v1.schema.json`."""
-    return {
+    out = {
         "format": spec.format,
         "ref": spec.ref,
         "title": spec.title,
@@ -178,6 +198,21 @@ def to_canonical_dict(spec: FactorySpec) -> dict:
             for item in spec.ticket_plan
         ],
     }
+    if spec.design is not None:
+        out["design"] = {
+            "adrs": list(spec.design.adrs),
+            "interfaces": list(spec.design.interfaces),
+            "risks": [
+                {
+                    "threat": risk.threat,
+                    "impact": risk.impact,
+                    "mitigation": risk.mitigation,
+                    "owner": risk.owner,
+                }
+                for risk in spec.design.risks
+            ],
+        }
+    return out
 
 
 def _frontmatter_fields(block: str) -> dict[str, str]:
@@ -352,3 +387,51 @@ def _detect_cycles(blocked_by_by_id: dict[str, tuple[str, ...]]) -> None:
     for plan_id in blocked_by_by_id:
         if cycle_from(plan_id):
             raise FactorySpecError("TICKET_PLAN_INVALID", plan_id)
+
+
+def _design_section(lines: list[str]) -> DesignSection:
+    adrs: list[str] = []
+    seen_adrs: set[str] = set()
+    interfaces: list[str] = []
+    risks: list[DesignRisk] = []
+    sub: str | None = None
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("### "):
+            sub = stripped[4:].strip()
+            continue
+        if sub is None or not stripped:
+            continue
+        if sub == "ADRs":
+            if stripped.startswith("- "):
+                for match in _ADR_ID_RE.findall(stripped):
+                    if match not in seen_adrs:
+                        seen_adrs.add(match)
+                        adrs.append(match)
+        elif sub == "Schnittstellen":
+            if stripped.startswith("- "):
+                item = stripped[2:].strip()
+                if item:
+                    interfaces.append(item)
+        elif sub == "Risiken" and stripped.startswith("|"):
+            cells = _parse_table_cells(stripped)
+            if len(cells) >= 4 and not _is_separator_row(cells) and not _is_risk_header(cells):
+                threat, impact, mitigation, owner = cells[0], cells[1], cells[2], cells[3]
+                if threat and impact and mitigation and owner:
+                    risks.append(DesignRisk(threat=threat, impact=impact, mitigation=mitigation, owner=owner))
+    return DesignSection(adrs=tuple(adrs), interfaces=tuple(interfaces), risks=tuple(risks))
+
+
+def _parse_table_cells(line: str) -> list[str]:
+    inner = line[1:] if line.startswith("|") else line
+    if inner.endswith("|"):
+        inner = inner[:-1]
+    return [part.strip() for part in inner.split("|")]
+
+
+def _is_separator_row(cells: list[str]) -> bool:
+    return all(not cell or bool(_SEPARATOR_CELL_RE.fullmatch(cell)) for cell in cells)
+
+
+def _is_risk_header(cells: list[str]) -> bool:
+    return cells[0].lower() in ("bedrohung", "threat")

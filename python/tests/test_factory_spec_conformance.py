@@ -21,7 +21,7 @@ def _read(path: Path) -> str:
 
 
 def test_fixture_set_is_complete():
-    assert len(VALID) == 7
+    assert len(VALID) == 8
     assert len(INVALID) == 14
 
 

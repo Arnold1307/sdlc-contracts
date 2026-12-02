@@ -200,7 +200,8 @@
               "MERGE_WITHOUT_HUMAN_APPROVAL",
               "CRITERION_WITHOUT_EVIDENCE",
               "SPEC_WITHOUT_APPROVAL",
-              "E2E_NOT_PASSED"
+              "E2E_NOT_PASSED",
+              "THREAT_MODEL_MISSING"
             ]
           },
           "subject": { "type": "string", "minLength": 1 },

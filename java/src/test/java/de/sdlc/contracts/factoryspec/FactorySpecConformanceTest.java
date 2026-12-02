@@ -37,7 +37,7 @@ class FactorySpecConformanceTest {
 
     @Test
     void fixtureSetIsComplete() throws Exception {
-        assertEquals(7, markdownFixtures("valid").count());
+        assertEquals(8, markdownFixtures("valid").count());
         assertEquals(14, markdownFixtures("invalid").count());
     }
 
@@ -97,6 +97,20 @@ class FactorySpecConformanceTest {
             m.put("ticket", item.ticket());
             return m;
         }).toList());
+        if (spec.design() != null) {
+            Map<String, Object> designMap = new LinkedHashMap<>();
+            designMap.put("adrs", spec.design().adrs());
+            designMap.put("interfaces", spec.design().interfaces());
+            designMap.put("risks", spec.design().risks().stream().map(r -> {
+                Map<String, Object> rm = new LinkedHashMap<>();
+                rm.put("threat", r.threat());
+                rm.put("impact", r.impact());
+                rm.put("mitigation", r.mitigation());
+                rm.put("owner", r.owner());
+                return rm;
+            }).toList());
+            out.put("design", designMap);
+        }
         return out;
     }
 

@@ -157,6 +157,26 @@ class FactorySpecEdgeTest {
         assertEquals(ErrorCode.DUPLICATE_CRITERION, codeOf(valid(body)));
     }
 
+    @Test
+    void backwardsCompatible11ArgConstructorLeavesDesignNull() throws Exception {
+        FactorySpec parsed = FactorySpecParser.parse(
+                FactorySpecConformanceTest.readFixture("valid", "speclab-export-minimal.md"));
+        FactorySpec legacy = new FactorySpec(
+                parsed.format(), parsed.ref(), parsed.title(), parsed.version(), parsed.state(),
+                parsed.checksum(), parsed.goal(), parsed.nonGoals(), parsed.acceptanceCriteria(),
+                parsed.background(), parsed.ticketPlan());
+        assertNull(legacy.design());
+    }
+
+    @Test
+    void emptyDesignSectionProducesEmptyLists() {
+        String body = GOAL + CRIT + "\n## Design\n\n";
+        DesignSection design = parse(valid(body)).design();
+        assertEquals(0, design.adrs().size());
+        assertEquals(0, design.interfaces().size());
+        assertEquals(0, design.risks().size());
+    }
+
     // --- Hilfsfunktionen ---
 
     /** Baut eine Datei mit korrekter Prüfsumme über den gegebenen Körper. */
