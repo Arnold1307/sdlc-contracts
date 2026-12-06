@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec-approved.payload.schema.json",
+  "title": "Payload spec.approved (vorläufig)",
+  "description": "Payload des Ereignisses spec.approved: SpecLab hat eine Spec-Version freigegeben. Ref, Version und Prüfsumme stehen im Umschlag unter spec_ref. VORLÄUFIG: Die Spec legt das Payload nicht fest. Im Repo gibt es keinen Sender-Code; die Form stammt nur aus fixtures/events/valid/spec-approved.json.",
+  "$comment": "vorläufig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["approved_by"],
+  "properties": {
+    "approved_by": { "type": "string", "minLength": 1 }
+  }
+}

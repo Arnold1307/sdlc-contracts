@@ -5,6 +5,11 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unreleased]
 
+### Hinzugefügt
+- `docs/event-flow.md`: Sequenzdiagramm des Ereignisablaufs von `spec.approved` bis `release.deployed`, Zustellregeln und offene Punkte.
+- Vorläufige Payload-Schemas `schemas/payloads/task-handoff.payload.schema.json` und `schemas/payloads/spec-approved.payload.schema.json`, abgeleitet aus den vorhandenen Fixtures. Es gibt keinen Sender-Code im Repo; die Schemas sind nicht vom Sender bestätigt.
+- Tests `tests/test_handoff_and_spec_payloads.py` für beide Payloads (Pflichtfelder, unbekannte Felder, Kennzeichnung „vorläufig“, `example.org`-Regel).
+
 ## [2.1.0] – 2026-12-02
 
 ### Hinzugefügt

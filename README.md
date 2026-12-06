@@ -6,6 +6,7 @@ Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, Pontix und Pipeline. Di
 
 - `docs/factory-spec-v1.md`: normative Beschreibung des Markdown-Formats `factory-spec/v1`
 - `docs/observability-java.md`: gemeinsames Micrometer-/OTLP-Muster für Java-Dienste (WS-02)
+- `docs/event-flow.md`: Ablauf der Ereignisse von `spec.approved` bis `release.deployed`, Zustellung und offene Punkte
 - `schemas/`: JSON Schemas
   - `factory-spec-v1.schema.json`: kanonisches Modell `factory-spec/v1`
   - `sdlc-event-v1.schema.json` und `sdlc-receipt-v1.schema.json`: Ereignis-Umschlag und Empfangsbestätigung
