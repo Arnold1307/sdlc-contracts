@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task-handoff.payload.schema.json",
+  "title": "Payload task.handoff (vorläufig)",
+  "description": "Payload des Ereignisses task.handoff: die Pipeline übergibt eine Aufgabe an ein Zielsystem (Fixture: Pipeline -> ACTOR). VORLÄUFIG: Die Spec legt das Payload nicht fest. Im Repo gibt es keinen Sender-Code; die Form stammt nur aus fixtures/events/valid/task-handoff.json. Das Feld heißt task_id, nicht task_ref wie bei den übrigen task.*-Ereignissen.",
+  "$comment": "vorläufig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "target"],
+  "properties": {
+    "task_id": { "type": "string", "minLength": 1 },
+    "target": { "type": "string", "minLength": 1 }
+  }
+}
