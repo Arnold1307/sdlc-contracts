@@ -1,6 +1,6 @@
 # Java-Observability-Muster (WS-02)
 
-Vorlage für Spring-Boot-Dienste im SDLC-Workspace (SpecLab, ACTOR, KANON, company-mcp, company-skill-path, contextchat, company-brain, Pontix). Zielversion: **Spring Boot 4.1.x** (wie SpecLab/ACTOR). ai-learning folgt nach dem Upgrade in WS-12.
+Vorlage für Spring-Boot-Dienste im SDLC-Workspace (SpecLab, ACTOR, company-mcp, company-brain). Zielversion: **Spring Boot 4.1.x** (wie SpecLab/ACTOR). ai-learning folgt nach dem Upgrade in WS-12.
 
 Bezug: `sdlc-plattform/specs/02-trace-und-observability.md` (A-1, A-5, A-6, A-7, A-9).
 
