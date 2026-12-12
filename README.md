@@ -1,6 +1,6 @@
 # sdlc-contracts
 
-Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, Pontix und Pipeline. Dieses Repo ist die einzige Quelle für diese Formate.
+Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, company-mcp, company-brain und Pipeline. Dieses Repo ist die einzige Quelle für diese Formate.
 
 ## Inhalt
 
