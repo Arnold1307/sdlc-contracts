@@ -1,8 +1,8 @@
-"""Vorläufige Payload-Schemas für task.handoff und spec.approved.
+"""Payload-Schemas für task.handoff (vorläufig) und spec.approved (bestätigt durch SpecLab, Vertrag 2.2.0).
 
-Im Repo gibt es für beide Ereignisse keinen Sender-Code. Die Prüfung stützt sich deshalb nur auf die
-Fixtures unter fixtures/events/valid/. Ändert sich das Payload, muss die Fixture und das Schema
-gemeinsam angepasst werden, und der CHANGELOG bekommt einen Vermerk.
+Für task.handoff gibt es noch keinen Sender-Code; die Prüfung stützt sich dort nur auf die Fixture unter
+fixtures/events/valid/. Ändert sich ein Payload, muss Fixture und Schema gemeinsam angepasst werden,
+und der CHANGELOG bekommt einen Vermerk.
 """
 
 import json
@@ -28,9 +28,15 @@ FIXTURES = {
     "spec-approved.json": (
         "spec.approved",
         "spec-approved.payload.schema.json",
-        {"approved_by"},
+        {"approved_by", "work_item_id", "spec_version_id"},
     ),
 }
+
+# Schemas, die noch nicht vom Sender bestätigt sind. Nur für sie gilt der Vorläufig-Vermerk.
+PRELIMINARY = {"task-handoff.json"}
+
+# Optionale Felder, die im Schema stehen, aber nicht in jeder Fixture vorkommen.
+OPTIONAL_FIELDS = {"spec-approved.json": {"self_approved"}}
 
 
 def _load(path: Path):
@@ -56,12 +62,16 @@ def test_payload_keys_match_fixture(name):
 
 
 @pytest.mark.parametrize("name", FIXTURES)
-def test_payload_schema_is_valid_and_marked_preliminary(name):
+def test_payload_schema_is_valid_and_marked_according_to_status(name):
     _, schema_name, _ = FIXTURES[name]
     schema = _schema(schema_name)
     jsonschema.Draft202012Validator.check_schema(schema)
-    assert "vorläufig" in schema["$comment"]
-    assert "VORLÄUFIG" in schema["description"]
+    if name in PRELIMINARY:
+        assert "vorläufig" in schema["$comment"]
+        assert "VORLÄUFIG" in schema["description"]
+    else:
+        assert "vorläufig" not in schema["$comment"]
+        assert "VORLÄUFIG" not in schema["description"]
 
 
 @pytest.mark.parametrize("name", FIXTURES)
@@ -74,9 +84,24 @@ def test_fixture_payload_matches_schema(name):
 def test_schema_fields_match_fixture_keys(name):
     _, schema_name, keys = FIXTURES[name]
     schema = _schema(schema_name)
-    assert set(schema["required"]) == keys
-    assert set(schema["properties"]) == keys
+    # spec.approved: nur approved_by ist Pflicht, die übrigen Felder sind optional (Vertrag 2.2.0).
+    required = {"approved_by"} if name == "spec-approved.json" else keys
+    assert set(schema["required"]) == required
+    assert set(schema["properties"]) == keys | OPTIONAL_FIELDS.get(name, set())
     assert schema["additionalProperties"] is False
+
+
+def test_spec_approved_accepts_self_approval_flag():
+    schema = _schema("spec-approved.payload.schema.json")
+    payload = dict(_load(VALID_DIR / "spec-approved.json")["payload"], self_approved=True)
+    jsonschema.validate(payload, schema)
+
+
+def test_spec_approved_rejects_non_boolean_self_approval():
+    schema = _schema("spec-approved.payload.schema.json")
+    payload = dict(_load(VALID_DIR / "spec-approved.json")["payload"], self_approved="ja")
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(payload, schema)
 
 
 @pytest.mark.parametrize("name", FIXTURES)
