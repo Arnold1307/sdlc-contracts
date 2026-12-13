@@ -5,6 +5,9 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unreleased]
 
+### Geändert
+- `spec-approved.payload` (Vertrag 2.2.0, additiv): optional `work_item_id`, `spec_version_id`, `self_approved` (boolean). Der Sender SpecLab sendet diese Felder bereits (WS-25 A-2); das Schema hat sie bisher abgelehnt. `spec-approved.payload` ist damit vom Sender bestätigt und nicht mehr „vorläufig“. `task-handoff.payload` bleibt vorläufig.
+
 ### Hinzugefügt
 - `docs/event-flow.md`: Sequenzdiagramm des Ereignisablaufs von `spec.approved` bis `release.deployed`, Zustellregeln und offene Punkte.
 - Vorläufige Payload-Schemas `schemas/payloads/task-handoff.payload.schema.json` und `schemas/payloads/spec-approved.payload.schema.json`, abgeleitet aus den vorhandenen Fixtures. Es gibt keinen Sender-Code im Repo; die Schemas sind nicht vom Sender bestätigt.
