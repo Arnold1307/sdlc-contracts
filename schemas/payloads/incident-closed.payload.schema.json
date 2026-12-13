@@ -30,6 +30,9 @@
     "release_id": { "type": "string", "minLength": 1 },
     "spec_ref": { "type": "string", "minLength": 1 },
     "ticket_url": { "type": "string", "minLength": 1 },
-    "behebung": { "type": "string", "minLength": 1 }
+    "behebung": { "type": "string", "minLength": 1 },
+    "follow_up_ideas": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "caused_by_deployment": { "type": "boolean" },
+    "deployment_id": { "type": "string", "minLength": 1 }
   }
 }

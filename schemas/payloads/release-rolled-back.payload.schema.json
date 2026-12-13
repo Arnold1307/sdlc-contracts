@@ -12,6 +12,10 @@
     "environment": { "enum": ["dev", "staging", "production"] },
     "from_version": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "to_version": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
-    "reason": { "type": "string", "minLength": 1 }
+    "reason": { "type": "string", "minLength": 1 },
+    "trigger": { "type": "string", "minLength": 1 },
+    "from_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "to_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "deployment_id": { "type": "string", "minLength": 1 }
   }
 }

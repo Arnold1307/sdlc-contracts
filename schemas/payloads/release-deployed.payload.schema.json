@@ -23,6 +23,10 @@
     "merged_tasks": {
       "type": "array",
       "items": { "type": "string", "minLength": 1 }
-    }
+    },
+    "deployment_id": { "type": "string", "minLength": 1 },
+    "policy": { "type": "string", "minLength": 1 },
+    "flags_active": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "spec_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
   }
 }
