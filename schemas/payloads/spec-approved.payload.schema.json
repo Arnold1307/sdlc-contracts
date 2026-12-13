@@ -1,13 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "spec-approved.payload.schema.json",
-  "title": "Payload spec.approved (vorläufig)",
-  "description": "Payload des Ereignisses spec.approved: SpecLab hat eine Spec-Version freigegeben. Ref, Version und Prüfsumme stehen im Umschlag unter spec_ref. VORLÄUFIG: Die Spec legt das Payload nicht fest. Im Repo gibt es keinen Sender-Code; die Form stammt nur aus fixtures/events/valid/spec-approved.json.",
-  "$comment": "vorläufig",
+  "title": "Payload spec.approved",
+  "description": "Payload des Ereignisses spec.approved: SpecLab hat eine Spec-Version freigegeben. Ref, Version und Prüfsumme stehen im Umschlag unter spec_ref. approved_by ist die Person, deren Entscheidung die Freigabe abgeschlossen hat (nicht die Autorin). self_approved ist true, wenn Freigebende und Autorin dieselbe Person sind; company-mcp bildet daraus eine Lücke.",
+  "$comment": "Vertrag 2.2.0 (WS-25 A-2/A-6): work_item_id, spec_version_id und self_approved werden von SpecLab gesendet. Felder threat_model_* folgen mit WS-25 T9.",
   "type": "object",
   "additionalProperties": false,
   "required": ["approved_by"],
   "properties": {
-    "approved_by": { "type": "string", "minLength": 1 }
+    "approved_by": { "type": "string", "minLength": 1 },
+    "work_item_id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "spec_version_id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "self_approved": { "type": "boolean" }
   }
 }
