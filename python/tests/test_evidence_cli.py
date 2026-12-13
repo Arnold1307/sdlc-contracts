@@ -19,9 +19,12 @@ def _copy(tmp_path, name, mutate=None):
     return target
 
 
-def test_valid_fixture_verifies():
+def test_valid_fixture_verifies(capsys):
     assert verify(VALID / "complete.json") == []
     assert main(["verify", str(VALID / "complete.json")]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("OK ")
+    assert "Schema nicht geprüft" in out
 
 
 def test_tampered_field_reports_hash_mismatch_with_non_zero_exit(tmp_path, capsys):
