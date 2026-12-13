@@ -91,7 +91,8 @@ def main(argv: list[str]) -> int:
 
     errors = verify(args.file, args.previous)
     if not errors:
-        print(f"OK {args.file}")
+        # Die CLI prüft nur Hash, Status und Kette. Das JSON-Schema prüft sie nicht (keine Laufzeitabhängigkeit).
+        print(f"OK {args.file} (geprüft: Hash, Status, Kette; Schema nicht geprüft)")
         return 0
     for e in errors:
         print(f"{e.code}: {e.message}")
