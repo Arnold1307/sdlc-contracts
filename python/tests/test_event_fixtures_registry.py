@@ -92,6 +92,13 @@ FIXTURES = {
     ),
 }
 # Optionale Payload-Schlüssel (fehlen im Payload, wenn der Sender sie nicht setzt)
+# Vertrag 2.2.0 (WS-25 T1): optionale Felder, die im Schema stehen, aber nicht in jeder Fixture vorkommen.
+T1_ADDED_PROPERTIES = {
+    "release-deployed.json": {"deployment_id", "policy", "flags_active", "spec_refs"},
+    "release-rolled-back.json": {"trigger", "from_digest", "to_digest", "deployment_id"},
+    "incident-closed.json": {"follow_up_ideas", "caused_by_deployment", "deployment_id"},
+}
+
 OPTIONAL_PAYLOAD_KEYS = {
     "wiki-updated.json": WIKI_UPDATED_OPTIONAL,
     "review-completed.json": REVIEW_COMPLETED_OPTIONAL,
@@ -142,7 +149,7 @@ def test_payload_schema_fields_match_sender(name):
     schema = _payload_schema(name)
     optional = OPTIONAL_PAYLOAD_KEYS.get(name, set())
     assert set(schema["required"]) == keys - optional
-    assert set(schema["properties"]) == keys
+    assert set(schema["properties"]) == keys | T1_ADDED_PROPERTIES.get(name, set())
 
 
 @pytest.mark.parametrize("name", OPTIONAL_PAYLOAD_KEYS)
