@@ -201,7 +201,12 @@
               "CRITERION_WITHOUT_EVIDENCE",
               "SPEC_WITHOUT_APPROVAL",
               "E2E_NOT_PASSED",
-              "THREAT_MODEL_MISSING"
+              "THREAT_MODEL_MISSING",
+              "DESIGN_NOT_APPROVED",
+              "PROVENANCE_MISSING",
+              "SECURITY_GATE_FAILED",
+              "EXCEPTION_EXPIRED",
+              "DEPLOYED_WITHOUT_GATE3"
             ]
           },
           "subject": { "type": "string", "minLength": 1 },
