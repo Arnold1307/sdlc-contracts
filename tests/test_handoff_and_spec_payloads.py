@@ -36,7 +36,7 @@ FIXTURES = {
 PRELIMINARY = {"task-handoff.json"}
 
 # Optionale Felder, die im Schema stehen, aber nicht in jeder Fixture vorkommen.
-OPTIONAL_FIELDS = {"spec-approved.json": {"self_approved"}}
+OPTIONAL_FIELDS = {"spec-approved.json": {"self_approved", "threat_model_required", "threat_model_present"}}
 
 
 def _load(path: Path):
