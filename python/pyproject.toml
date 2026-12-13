@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sdlc-contracts"
-version = "2.1.0"
+version = "2.2.0"
 description = "Parser für factory-spec/v1 (gemeinsames Vertragspaket SDLC)"
 requires-python = ">=3.12"
 dependencies = []

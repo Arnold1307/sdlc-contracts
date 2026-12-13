@@ -5,6 +5,8 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unreleased]
 
+## [2.2.0] – 2026-12-13
+
 ### Geändert
 - Vertrag 2.2.0 (additiv, WS-25 T1): optionale Felder `test-completed` (`test_run_id`, `artifact_digest`, `counts.quarantined`), `release-deployed` (`deployment_id`, `policy`, `flags_active[]`, `spec_refs[]`), `release-rolled-back` (`trigger`, `from_digest`, `to_digest`, `deployment_id`), `incident-closed` (`follow_up_ideas[]`, `caused_by_deployment`, `deployment_id`). Bestehende Fixtures bleiben gültig.
 - Nachweis `sdlc-evidence/v1`: neue Lückencodes `DESIGN_NOT_APPROVED`, `PROVENANCE_MISSING`, `SECURITY_GATE_FAILED`, `EXCEPTION_EXPIRED`, `DEPLOYED_WITHOUT_GATE3`.
