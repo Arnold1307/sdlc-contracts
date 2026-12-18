@@ -1,5 +1,10 @@
 # sdlc-contracts
 
+**Lokale Testdaten:** Dieses Vertrags-Repository hat keine Nutzerkonten oder
+Login-UI. Verwende die synthetischen Gueltig-/Ungueltig-Fixtures unter
+[`fixtures/`](fixtures/) und fuehre die Schema-Tests aus `tests/` aus; ein
+authentifizierter UI-Screenshot ist nicht anwendbar.
+
 Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, company-mcp, company-brain und Pipeline. Dieses Repo ist die einzige Quelle für diese Formate.
 
 > Einstieg: [Introduction](INTRODUCTION.md) · [Vertragsübersicht](docs/overview.svg) · [Event-Flow](docs/event-flow.md) · [Factory-Spec](docs/factory-spec-v1.md)
