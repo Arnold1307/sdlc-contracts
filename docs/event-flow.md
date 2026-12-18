@@ -1,10 +1,10 @@
 # Ereignisablauf: von der Spec bis zum Release
 
-Status: Arbeitsstand · Gilt für die Ereignisse unter `fixtures/events/` und `schemas/payloads/`.
+Status: Arbeitsstand · Gilt für die Ereignisse unter `fixtures/events/` und `schemas/payloads/` · zuletzt gegen den lokalen company-mcp-Stand am 18.12.2026 abgeglichen.
 
-Dieses Dokument zeigt, welches System welches Ereignis sendet und wie die Ereignisse zusammenhängen. Die Payload-Schemas sind für die meisten Ereignisse **vorläufig**. Fest sind der Umschlag (`sdlc-event/v1`) und die Empfangsbestätigung (`sdlc-receipt/v1`).
+Dieses Dokument zeigt, welches System welches Ereignis sendet und wie die Ereignisse zusammenhängen. Die Payload-Schemas sind für mehrere Ereignisse weiterhin **vorläufig**. Fest sind der Umschlag (`sdlc-event/v1`) und die Empfangsbestätigung (`sdlc-receipt/v1`).
 
-Die Aussagen stützen sich auf Fixtures, Schemas und den Registry-Test `python/tests/test_event_fixtures_registry.py`. Den Code der Empfänger enthält dieses Repo nicht.
+Die Aussagen stützen sich auf Fixtures, Schemas und den Registry-Test `python/tests/test_event_fixtures_registry.py`. Der Empfänger-Code liegt in company-mcp. Der WS-24-Feed ist dort am 18.12. lokal umgesetzt, aber noch nicht committet oder gepusht; sein Performance- und Betriebsnachweis steht aus.
 
 ## 1. Hauptablauf
 
@@ -32,7 +32,7 @@ sequenceDiagram
     MCP-->>MCP: sdlc-evidence/v1 (verkettet, mit Lücken)
 ```
 
-Der Pfeil zu company-mcp steht für die Ereignisse, deren Payload-Form der Evidence-Code kennt. Ob company-mcp sie tatsächlich empfängt, ist offen (siehe Abschnitt 4).
+company-mcp nimmt Ereignisse über `POST /api/v1/events` an, prüft den Umschlag gegen `sdlc-contracts` 2.2.0, speichert ihn mandantenisoliert und quittiert ihn mit `sdlc-receipt/v1`. Für einzelne gespeicherte IDs existiert `GET /api/v1/events/{eventId}`; der mandantengebundene Polling-Feed `GET /api/v1/events` ist lokal implementiert. Die Feed-Details und Clientregeln stehen in `feed-konsument.md`.
 
 ## 2. Verknüpfung über Schlüssel
 
@@ -80,16 +80,17 @@ Derselbe Alarm ergibt also immer dieselbe `event_id`. Wiederholungen werden als 
 Diese Punkte sind im Repo nicht entschieden. Sie betreffen die Empfänger- und Senderseiten.
 
 1. **Atomarität von Ereignis und Geschäftsänderung ist nicht gelöst.** `JdbcOutboxStore.enqueue` läuft im Autocommit auf einer eigenen Verbindung. Ein Sender kann das Ereignis deshalb nicht im selben Commit wie seine fachliche Änderung speichern. Die API bietet dafür keinen Weg. Zu klären: Soll die Outbox eine Verbindung oder Transaktion übernehmen können?
-2. **Empfänger unbekannt.** Die Schema-Beschreibungen nennen `company-mcp evidence/EvidenceBuilder` als Quelle der Payload-Form. Ob company-mcp Ereignisse empfängt, erzeugt oder nur spiegelt, steht nirgends. Zu klären mit den Teams company-mcp, ACTOR und SpecLab.
+2. **Atomare Geschäftsänderung und Outbox.** Die company-mcp-Empfangsseite speichert atomar; die gemeinsame `java-outbox` muss für Sender ihre Verbindung/Transaktion übernehmen können, damit Fachänderung und Outbox-Eintrag gemeinsam committen.
 3. **Feldname `task_id` gegenüber `task_ref`.** `task.handoff` nutzt `task_id`, alle übrigen `task.*`-Ereignisse `task_ref`. Zu entscheiden: vereinheitlichen oder bewusst beibehalten.
-4. **Payload-Schemas ohne Sender-Code.** Für `task.handoff` gibt es nur eine Fixture; das Schema ist als vorläufig markiert. `spec.approved` ist seit 2.2.0 vom Sender SpecLab bestätigt (WS-25). Der Senderschematest in SpecLab fehlt noch (AK-3).
-5. **Vorläufige Payloads.** Fast alle Payload-Schemas tragen den Vermerk „VORLÄUFIG“. Festlegung nötig durch WS-06, WS-09, WS-10, WS-22 und WS-23.
-6. **`wiki.updated` wird noch nicht gesendet.** Laut Registry-Test sendet company-brain das Ereignis noch nicht.
-7. **Release-Payloads als Vorschlag.** `release.deployed` und `release.rolled_back` sind bis zur Bestätigung durch WS-06 und WS-22 Vorschläge aus `deploy.yml` (sdlc-plattform).
+4. **Payload-Schemas ohne vollständige Senderabdeckung.** Für `task.handoff` gibt es nur eine Fixture; das Schema ist als vorläufig markiert. `spec.approved` ist seit 2.2.0 vom Sender SpecLab bestätigt. Sender-Konformität muss je Ereignistyp im jeweiligen CI-Gate nachgewiesen werden.
+5. **Vorläufige Payloads.** Mehrere Payload-Schemas tragen weiterhin den Vermerk „VORLÄUFIG“. Festlegung nötig durch WS-06, WS-09, WS-10, WS-22 und WS-23.
+6. **Feed-Betriebsnachweis fehlt.** Konsumentenmetriken, Sentinel-Alarm bei 15 Minuten Inaktivität, Java-/Python-Beispielclients und Lastmessung mit 1 Mio. Ereignissen sind offen. Die lokale WS-24-Implementierung ist nicht als produktionsbereit zu werten.
+7. **Release-Payloads als Vorschlag.** `release.deployed` und `release.rolled_back` müssen mit dem echten Deploy-Verhalten von Slipway abgeglichen werden.
 
 ## 5. Was sicher ist
 
 - Umschlag, Quittung und Zustellregeln (`sdlc-event/v1`, `sdlc-receipt/v1`, `java-outbox`)
+- company-mcp empfängt und speichert Ereignisse mandantenisoliert; `GET /api/v1/events/{eventId}` ist der WS-25-Einzelereignis-Lesepfad
 - Die Absender-Systeme je Ereignistyp, abgesichert durch den Registry-Test
 - Die Prüfung, dass Payload-Schlüssel und Fixtures übereinstimmen
 - Alarm-IDs sind deterministisch
