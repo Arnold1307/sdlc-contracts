@@ -1,0 +1,15 @@
+{
+  "event_id": "b9b4e6d2-8c31-4f75-9b20-31e7c8a9d502",
+  "event_type": "idea.rejected",
+  "occurred_at": "2026-12-18T10:20:00Z",
+  "trace_id": "f4b52ba4f8d64b0eb29a0074d49e3c21",
+  "source": {
+    "system": "lodestar",
+    "instance": "lodestar-prod-1"
+  },
+  "payload": {
+    "idea_ref": "IDEA-9c9e6679-7425-40de-944b-e07fc1f90ae8",
+    "decided_by": "product-owner",
+    "decision_reason": "The expected impact does not justify prioritizing this idea."
+  }
+}
