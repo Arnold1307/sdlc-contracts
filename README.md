@@ -3,7 +3,7 @@
 **Lokale Testdaten:** Dieses Vertrags-Repository hat keine Nutzerkonten oder
 Login-UI. Verwende die synthetischen Gueltig-/Ungueltig-Fixtures unter
 [`fixtures/`](fixtures/) und fuehre die Schema-Tests aus `tests/` aus; ein
-authentifizierter UI-Screenshot ist nicht anwendbar.
+authentifizierter UI-Screenshot ist nicht anwendbar. [Details](docs/local-demo.md).
 
 Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, company-mcp, company-brain und Pipeline. Dieses Repo ist die einzige Quelle für diese Formate.
 
