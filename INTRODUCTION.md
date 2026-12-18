@@ -28,3 +28,9 @@ Fixtures, die Factory-Spec-Dokumentation und getestete Java-/Python-Helfer.
 Einige Event-Payload-Schemas sind ausdrücklich vorläufig. Ein erfolgreicher
 Schema-Test belegt die Konformität mit dem gepinnten Vertrag, nicht die Live-
 Zustellung oder das Ende-zu-Ende-Verhalten.
+
+## Lokale Testdaten
+
+Das Repository enthält synthetische gültige und ungültige Vertrags-Fixtures,
+keine Benutzerkonten oder Login-Oberfläche. Ausführung und Aussagegrenzen:
+[docs/local-demo.md](docs/local-demo.md).
