@@ -2,9 +2,11 @@
 
 Status: Arbeitsstand · Gilt für die Ereignisse unter `fixtures/events/` und `schemas/payloads/` · zuletzt gegen den lokalen company-mcp-Stand am 18.12.2026 abgeglichen.
 
+Projektüberblick: [README](../README.md) · [Introduction](../INTRODUCTION.md) · [Vertragsübersicht](overview.svg)
+
 Dieses Dokument zeigt, welches System welches Ereignis sendet und wie die Ereignisse zusammenhängen. Die Payload-Schemas sind für mehrere Ereignisse weiterhin **vorläufig**. Fest sind der Umschlag (`sdlc-event/v1`) und die Empfangsbestätigung (`sdlc-receipt/v1`).
 
-Die Aussagen stützen sich auf Fixtures, Schemas und den Registry-Test `python/tests/test_event_fixtures_registry.py`. Der Empfänger-Code liegt in company-mcp. Der WS-24-Feed ist dort am 18.12. lokal umgesetzt und committed (lokaler Branch `main`, ein Commit vor `origin/main`); sein Performance- und Betriebsnachweis steht aus.
+Die Aussagen stützen sich auf Fixtures, Schemas und den Registry-Test `python/tests/test_event_fixtures_registry.py`. Der Empfänger-Code liegt in company-mcp. Der WS-24-Feed ist dort am 18.12. lokal umgesetzt und committed (lokaler Branch `main`, ein Commit vor `origin/main`); sein Performance- und Betriebsnachweis steht aus. Die Lodestar- und SpecLab-Repositories halten versionierte CI-Snapshots von Umschlag, Payload-Schemas und Fixtures; die vollständigen Envelope- und Payload-Tests bestehen lokal.
 
 ## 1. Hauptablauf
 
@@ -88,7 +90,7 @@ Diese Punkte sind im Repo nicht entschieden. Sie betreffen die Empfänger- und S
 2. **Atomare Geschäftsänderung und Outbox.** Die company-mcp-Empfangsseite speichert atomar; die gemeinsame `java-outbox` muss für Sender ihre Verbindung/Transaktion übernehmen können, damit Fachänderung und Outbox-Eintrag gemeinsam committen.
 3. **Feldname `task_id` gegenüber `task_ref`.** `task.handoff` nutzt `task_id`, alle übrigen `task.*`-Ereignisse `task_ref`. Zu entscheiden: vereinheitlichen oder bewusst beibehalten.
 4. **Payload-Schemas ohne vollständige Senderabdeckung.** Für `task.handoff` gibt es nur eine Fixture; das Schema ist als vorläufig markiert. `spec.approved` ist seit 2.2.0 vom Sender SpecLab bestätigt. Sender-Konformität muss je Ereignistyp im jeweiligen CI-Gate nachgewiesen werden.
-5. **Vorläufige Payloads.** Mehrere Payload-Schemas tragen weiterhin den Vermerk „VORLÄUFIG“. Die Lodestar-Payloads `idea.accepted` und `idea.rejected` werden in Lodestar- und SpecLab-CI gegen versionierte Snapshots aus diesem Repo geprüft (`contracts/lodestar/`, Quellstand `036bfe5`). Die Snapshots werden nicht automatisch aktualisiert und belegen keine Live-Zustellung. Normative Freigabe der Payloads bleibt offen; weitere vorläufige Verträge müssen mit den jeweiligen Sendern abgeglichen werden.
+5. **Vorläufige Payloads.** Mehrere Payload-Schemas tragen weiterhin den Vermerk „VORLÄUFIG“. Die Lodestar- und SpecLab-CI prüfen den `sdlc-event/v1`-Umschlag sowie die Payloads `idea.accepted` und `idea.rejected` gegen versionierte Snapshots aus diesem Repo (`contracts/lodestar/`, Quellstand `036bfe5`). Die Snapshots werden nicht automatisch aktualisiert und belegen keine Live-Zustellung. Normative Freigabe der Payloads bleibt offen; weitere vorläufige Verträge müssen mit den jeweiligen Sendern abgeglichen werden.
 6. **Feed-Betriebsnachweis fehlt.** Konsumentenmetriken, Sentinel-Alarm bei 15 Minuten Inaktivität, Java-/Python-Beispielclients und Lastmessung mit 1 Mio. Ereignissen sind offen. Die lokale WS-24-Implementierung ist nicht als produktionsbereit zu werten.
 7. **Release-Payloads als Vorschlag.** `release.deployed` und `release.rolled_back` müssen mit dem echten Deploy-Verhalten von Slipway abgeglichen werden.
 

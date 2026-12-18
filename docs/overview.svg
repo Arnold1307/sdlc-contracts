@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="360" viewBox="0 0 1120 360" role="img" aria-labelledby="title desc">
+  <title id="title">sdlc-contracts overview</title>
+  <desc id="desc">Canonical schemas and fixtures are validated in repository CI and consumed by project repositories.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#46627f"/>
+    </marker>
+    <style>
+      .bg { fill: #f5f8fc; }
+      .box { fill: #fff; stroke: #b7c8dc; stroke-width: 2; rx: 16; }
+      .accent { fill: #e8f1ff; stroke: #3674c6; }
+      .title { fill: #172b45; font: 700 21px 'Segoe UI', sans-serif; }
+      .text { fill: #42566f; font: 16px 'Segoe UI', sans-serif; }
+      .label { fill: #24599a; font: 700 13px 'Segoe UI', sans-serif; letter-spacing: 1px; }
+      .arrow { stroke: #46627f; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .subtle { fill: #62778f; font: 14px 'Segoe UI', sans-serif; }
+    </style>
+  </defs>
+  <rect class="bg" width="1120" height="360" rx="20"/>
+  <text class="label" x="48" y="52">CANONICAL SOURCE · VERSIONED CONTRACTS</text>
+  <rect class="box" x="48" y="96" width="220" height="152"/>
+  <text class="title" x="72" y="137">Schemas</text>
+  <text class="text" x="72" y="171">Envelope + payloads</text>
+  <text class="text" x="72" y="198">Factory-Spec</text>
+  <text class="subtle" x="72" y="226">Documented formats</text>
+  <path class="arrow" d="M268 172h45"/>
+  <rect class="box" x="320" y="96" width="220" height="152"/>
+  <text class="title" x="344" y="137">Fixtures</text>
+  <text class="text" x="344" y="171">Valid + invalid</text>
+  <text class="text" x="344" y="198">Known consumers</text>
+  <text class="subtle" x="344" y="226">Regression examples</text>
+  <path class="arrow" d="M540 172h45"/>
+  <rect class="box accent" x="592" y="96" width="220" height="152"/>
+  <text class="title" x="616" y="137">Contract CI</text>
+  <text class="text" x="616" y="171">JSON Schema tests</text>
+  <text class="text" x="616" y="198">Python / Java suites</text>
+  <text class="subtle" x="616" y="226">Release validation</text>
+  <path class="arrow" d="M812 172h45"/>
+  <rect class="box" x="864" y="96" width="208" height="152"/>
+  <text class="title" x="888" y="137">Consumers</text>
+  <text class="text" x="888" y="171">SpecLab / ACTOR</text>
+  <text class="text" x="888" y="198">Pipelines / services</text>
+  <text class="subtle" x="888" y="226">Pinned snapshots if needed</text>
+  <text class="subtle" x="48" y="300">Coordinate schema changes with producers and consumers before releasing.</text>
+  <text class="subtle" x="48" y="326">A passing fixture test validates the pinned shape; it does not prove runtime interoperability.</text>
+</svg>
