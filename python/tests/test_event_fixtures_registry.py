@@ -63,6 +63,11 @@ INCIDENT_CLOSED_KEYS = {
     "release_id", "spec_ref", "ticket_url", "behebung",
 }
 INCIDENT_CLOSED_OPTIONAL = {"release_id", "spec_ref", "ticket_url", "behebung"}
+IDEA_ACCEPTED_KEYS = {
+    "idea_ref", "title", "problem", "target_group", "expected_outcome", "score",
+    "submission_count", "decided_by", "decision_reason", "links",
+}
+IDEA_REJECTED_KEYS = {"idea_ref", "decided_by", "decision_reason"}
 
 # Dateiname: (event_type, source.system, Payload-Schlüssel, Payload-Schema)
 FIXTURES = {
@@ -89,6 +94,12 @@ FIXTURES = {
     ),
     "incident-closed.json": (
         "incident.closed", "company-mcp", INCIDENT_CLOSED_KEYS, "incident-closed.payload.schema.json"
+    ),
+    "idea-accepted.json": (
+        "idea.accepted", "lodestar", IDEA_ACCEPTED_KEYS, "idea-accepted.payload.schema.json"
+    ),
+    "idea-rejected.json": (
+        "idea.rejected", "lodestar", IDEA_REJECTED_KEYS, "idea-rejected.payload.schema.json"
     ),
 }
 # Optionale Payload-Schlüssel (fehlen im Payload, wenn der Sender sie nicht setzt)

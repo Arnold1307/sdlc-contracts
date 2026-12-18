@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "idea-rejected.payload.schema.json",
+  "title": "Payload idea.rejected (vorläufig)",
+  "description": "Abgelehnte Lodestar-Idee, die SpecLab quittiert und für Idempotenz erfasst. VORLÄUFIG: Die Implementierungen in Lodestar und SpecLab existieren, konsumieren dieses Schema aber noch nicht gemeinsam in CI.",
+  "$comment": "status: vorläufig; abgeglichen mit DecisionService und LodestarIdeaImportService am 18.12.2026.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["idea_ref", "decided_by", "decision_reason"],
+  "properties": {
+    "idea_ref": {
+      "type": "string",
+      "pattern": "^IDEA-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "maxLength": 50
+    },
+    "decided_by": { "type": "string", "minLength": 1, "maxLength": 255 },
+    "decision_reason": { "type": "string", "minLength": 20, "maxLength": 5000 }
+  }
+}

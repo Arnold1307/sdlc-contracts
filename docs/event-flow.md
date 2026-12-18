@@ -11,12 +11,16 @@ Die Aussagen stützen sich auf Fixtures, Schemas und den Registry-Test `python/t
 ```mermaid
 sequenceDiagram
     autonumber
+    participant LD as Lodestar
     participant SL as SpecLab
     participant AC as ACTOR
     participant PS as Pruefstand (pipeline)
     participant GH as GitHub Actions
     participant MCP as company-mcp (Evidence)
 
+    LD->>SL: idea.accepted / idea.rejected (idea_ref)
+    SL-->>LD: sdlc-receipt/v1 (accepted / duplicate)
+    Note over SL: idea.accepted legt Work Item + DRAFT-Spec an; idea.rejected wird ohne Work Item quittiert
     SL->>AC: spec.approved (spec_ref: ref, version, checksum)
     AC->>AC: task.created (task_ref, title, column)
     PS->>AC: task.handoff (task_id, target)
@@ -39,6 +43,7 @@ company-mcp nimmt Ereignisse über `POST /api/v1/events` an, prüft den Umschlag
 | Schlüssel | Verbindet |
 |---|---|
 | `spec_ref` (ref, version, checksum) | Spec-Version mit Ereignissen, die daraus entstehen |
+| `idea_ref` | Lodestar-Idee mit dem von SpecLab angelegten Work Item |
 | `task_ref` | `task.created`, `review.completed`, `review.feedback`, `merge.approved`, `task.done` |
 | `task_id` | `task.handoff` (anderer Name, siehe Abschnitt 4) |
 | `merge_commit` | `review.completed`, `merge.approved`, `task.done` |
@@ -83,7 +88,7 @@ Diese Punkte sind im Repo nicht entschieden. Sie betreffen die Empfänger- und S
 2. **Atomare Geschäftsänderung und Outbox.** Die company-mcp-Empfangsseite speichert atomar; die gemeinsame `java-outbox` muss für Sender ihre Verbindung/Transaktion übernehmen können, damit Fachänderung und Outbox-Eintrag gemeinsam committen.
 3. **Feldname `task_id` gegenüber `task_ref`.** `task.handoff` nutzt `task_id`, alle übrigen `task.*`-Ereignisse `task_ref`. Zu entscheiden: vereinheitlichen oder bewusst beibehalten.
 4. **Payload-Schemas ohne vollständige Senderabdeckung.** Für `task.handoff` gibt es nur eine Fixture; das Schema ist als vorläufig markiert. `spec.approved` ist seit 2.2.0 vom Sender SpecLab bestätigt. Sender-Konformität muss je Ereignistyp im jeweiligen CI-Gate nachgewiesen werden.
-5. **Vorläufige Payloads.** Mehrere Payload-Schemas tragen weiterhin den Vermerk „VORLÄUFIG“. Festlegung nötig durch WS-06, WS-09, WS-10, WS-22 und WS-23.
+5. **Vorläufige Payloads.** Mehrere Payload-Schemas tragen weiterhin den Vermerk „VORLÄUFIG“. `idea.accepted` und `idea.rejected` sind neu ergänzt, aber noch nicht von beiden Repositories in CI gegen diese Schemas geprüft. Festlegung nötig durch WS-06, WS-09, WS-10, WS-22 und WS-23.
 6. **Feed-Betriebsnachweis fehlt.** Konsumentenmetriken, Sentinel-Alarm bei 15 Minuten Inaktivität, Java-/Python-Beispielclients und Lastmessung mit 1 Mio. Ereignissen sind offen. Die lokale WS-24-Implementierung ist nicht als produktionsbereit zu werten.
 7. **Release-Payloads als Vorschlag.** `release.deployed` und `release.rolled_back` müssen mit dem echten Deploy-Verhalten von Slipway abgeglichen werden.
 

@@ -6,6 +6,7 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 ## [Unreleased]
 
 ### Hinzugefügt
+- Vorläufige Payload-Schemas und Event-Fixtures für `idea.accepted` und `idea.rejected` (Lodestar → SpecLab); Registry-Tests prüfen Umschlag, Quelle, Schlüssel und Schema.
 - `spec-approved.payload` (WS-25 T9, additiv, noch nicht veröffentlicht): optionale boolesche Felder `threat_model_required` und `threat_model_present`. company-mcp leitet daraus die Lücke `THREAT_MODEL_MISSING` ab. Der Sender setzt die Felder erst mit T10. Tests in `tests/test_threat_model_payload.py`.
 
 ## [2.2.0] – 2026-12-13
