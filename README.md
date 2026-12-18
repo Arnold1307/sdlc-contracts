@@ -2,6 +2,8 @@
 
 Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, company-mcp, company-brain und Pipeline. Dieses Repo ist die einzige Quelle für diese Formate.
 
+> Einstieg: [Introduction](INTRODUCTION.md) · [Vertragsübersicht](docs/overview.svg) · [Event-Flow](docs/event-flow.md) · [Factory-Spec](docs/factory-spec-v1.md)
+
 ## Inhalt
 
 - `docs/factory-spec-v1.md`: normative Beschreibung des Markdown-Formats `factory-spec/v1`
@@ -17,7 +19,7 @@ Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, company-mcp, company-br
   - `payloads/`: Payload-Schemas für 18 Ereignistypen, einschließlich der vorläufigen Lodestar-Payloads `idea.accepted` und `idea.rejected`.
 - `fixtures/factory-spec/`: Konformitätsdateien. Gültige Specs mit `*.expected.json`, ungültige mit `*.error`
 - `fixtures/events/`: Ereignis-Fixtures (`valid/`, `invalid/`) gegen den Umschlag und die Payload-Schemas
-- `Lodestar` und `SpecLab` enthalten versionierte CI-Snapshots der vorläufigen `idea.accepted`-/`idea.rejected`-Verträge unter `contracts/lodestar/`; sie werden nicht automatisch aus diesem privaten Repo aktualisiert.
+- `Lodestar` und `SpecLab` enthalten versionierte CI-Snapshots von `sdlc-event/v1` und den vorläufigen `idea.accepted`-/`idea.rejected`-Verträgen unter `contracts/lodestar/`; sie werden nicht automatisch aus diesem privaten Repo aktualisiert.
 - `fixtures/evidence/`: Nachweis-Fixtures (`valid/`, `invalid/`) für `sdlc-evidence/v1`
 - `python/src/sdlc_contracts/evidence_cli.py`: CLI `sdlc-evidence verify <nachweis.json> [--previous <voriger-nachweis.json>]`. Prüft Hash, Verkettung mit dem Vorgänger und Status gegen Lücken. Das JSON-Schema prüft sie nicht; das leistet die Testsuite (`tests/test_evidence_invalid_reasons.py`). Exit 0 = in Ordnung, 1 = Befund, 2 = Aufruffehler. Die Prüfung gegen SpecLab ist nicht enthalten.
 - `java-outbox/`: Maven-Artefakt `de.sdlc:sdlc-outbox:0.2.0` mit atomaren PostgreSQL-Leases (`SKIP LOCKED`), Receipt-Korrelation, Backoff und Dead-Letter. GitHub-Package-Publishing ist fuer explizite Versionstags vorbereitet, aber die Version ist nicht veroeffentlicht.
@@ -101,3 +103,11 @@ Lokal aus dem Checkout: `python -m pip install ./python`. Voraussetzung ist Pyth
 ## Parser-Entscheidungen
 
 Die Parser in Java und Python folgen den Regeln in `docs/factory-spec-v1.md`, Abschnitt 9 (Parser-Entscheidungen). Dazu gehören leere Prüfsummen (zählen als fehlend), die Behandlung leerer und doppelter Abschnitte, Dubletten in Kriterien (der erste Eintrag gewinnt) und die strenge Kritisch-Markierung (nur exakt `ja`). Diese Regeln sind normativ und ergänzen die Fixtures.
+
+## Dokumentation
+
+- [Introduction](INTRODUCTION.md) - Einstieg für Verbraucher und Beitragsleistende
+- [Vertragsübersicht](docs/overview.svg) - Schema-, Fixture- und Consumer-Prüfpfad
+- [Event-Flow](docs/event-flow.md)
+- [Feed-Konsument](docs/feed-konsument.md)
+- [Factory-Spec v1](docs/factory-spec-v1.md)
