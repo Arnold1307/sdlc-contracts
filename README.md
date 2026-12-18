@@ -7,6 +7,8 @@ Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, company-mcp, company-br
 - `docs/factory-spec-v1.md`: normative Beschreibung des Markdown-Formats `factory-spec/v1`
 - `docs/observability-java.md`: gemeinsames Micrometer-/OTLP-Muster für Java-Dienste (WS-02)
 - `docs/event-flow.md`: Ablauf der Ereignisse von `spec.approved` bis `release.deployed`, Zustellung und offene Punkte
+- `docs/feed-konsument.md`: Authentisierung, Cursor-Verarbeitung und Betriebsregeln für den company-mcp Feed
+- `examples/feed-clients/`: getestete Java- und Python-HTTP-Beispiele für den Feed (ohne Cursor-Datenbank oder Retry-Policy)
 - `schemas/`: JSON Schemas
   - `factory-spec-v1.schema.json`: kanonisches Modell `factory-spec/v1`
   - `sdlc-event-v1.schema.json` und `sdlc-receipt-v1.schema.json`: Ereignis-Umschlag und Empfangsbestätigung
@@ -48,7 +50,7 @@ Die Contracts-Pakete werden bei einem Tag `v*` veroeffentlicht (Workflow `.githu
 
 ### Maven (Java)
 
-Koordinate: `de.sdlc:sdlc-contracts:2.0.0`. Die Pakete liegen in GitHub Packages, Lesezugriff braucht einen Token mit `read:packages`.
+Koordinate: `de.sdlc:sdlc-contracts:2.2.0` (Release `v2.2.0`). Die Pakete liegen in GitHub Packages, Lesezugriff braucht einen Token mit `read:packages`.
 
 ```xml
 <repositories>
@@ -62,7 +64,7 @@ Koordinate: `de.sdlc:sdlc-contracts:2.0.0`. Die Pakete liegen in GitHub Packages
   <dependency>
     <groupId>de.sdlc</groupId>
     <artifactId>sdlc-contracts</artifactId>
-    <version>2.0.0</version>
+    <version>2.2.0</version>
   </dependency>
 </dependencies>
 ```
@@ -84,13 +86,13 @@ Lokal ohne GitHub Packages: `cd java && mvn -B -q install`, danach ist das Paket
 Installation direkt aus dem Git-Repo (Unterverzeichnis `python`):
 
 ```bash
-pip install "sdlc-contracts @ git+https://github.com/OWNER/sdlc-contracts.git@v2.0.0#subdirectory=python"
+pip install "sdlc-contracts @ git+https://github.com/OWNER/sdlc-contracts.git@v2.2.0#subdirectory=python"
 ```
 
-Oder das Wheel aus dem GitHub-Release `v2.0.0`:
+Oder das Wheel aus dem GitHub-Release `v2.2.0`:
 
 ```bash
-pip install https://github.com/OWNER/sdlc-contracts/releases/download/v2.0.0/sdlc_contracts-2.0.0-py3-none-any.whl
+pip install https://github.com/OWNER/sdlc-contracts/releases/download/v2.2.0/sdlc_contracts-2.2.0-py3-none-any.whl
 ```
 
 Lokal aus dem Checkout: `python -m pip install ./python`. Voraussetzung ist Python 3.12 oder neuer.

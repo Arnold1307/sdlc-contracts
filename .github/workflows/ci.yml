@@ -96,3 +96,27 @@ jobs:
       - name: Build und PostgreSQL-Tests
         working-directory: java-outbox
         run: mvn -B verify
+
+  event-feed-clients:
+    name: Event-Feed-Beispielclients
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: examples/feed-clients/java/pom.xml
+      - name: Java-Client testen
+        working-directory: examples/feed-clients/java
+        run: mvn -B verify
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python-Client installieren und testen
+        working-directory: examples/feed-clients/python
+        run: |
+          python -m pip install -e ".[test]"
+          python -m pytest -v
