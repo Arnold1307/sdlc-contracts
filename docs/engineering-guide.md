@@ -2,7 +2,7 @@
 
 ## Zweck und Aufbau
 
-Dieses Repository ist die gemeinsame Quelle für SDLC-Ereignis-/Evidence-Verträge, Schemas, Fixtures und Consumer-Pakete. Es enthält Python- und Java-Bibliotheken sowie Outbox-bezogene Komponenten. Ein Contract-Änderung kann daher mehr als eine Sprache und mehrere Consumer betreffen.
+Dieses Repository ist die gemeinsame Quelle für SDLC-Ereignis-/Evidence-Verträge, Schemas, Fixtures und Consumer-Pakete. Es enthält Python- und Java-Bibliotheken sowie Outbox-bezogene Komponenten. Eine Contract-Änderung kann daher mehr als eine Sprache und mehrere Consumer betreffen.
 
 ## Repository-Karte
 
@@ -16,7 +16,7 @@ Dieses Repository ist die gemeinsame Quelle für SDLC-Ereignis-/Evidence-Verträ
 ## Contract-Änderungsablauf
 
 1. Vor Änderungen Vertrag, Schema, Fixtures und Event-Flow zusammen lesen; bestimmen, ob die Änderung rückwärtskompatibel ist.
-2. Ein gemeinsames Feld oder Semantikänderung nicht nur in einer Sprachimplementierung nachziehen. Python, Java, Outbox, Beispiele und Consumer-Doku abstimmen.
+2. Änderungen an gemeinsamen Feldern oder ihrer Semantik nicht nur in einer Sprachimplementierung nachziehen. Python, Java, Outbox, Beispiele und Consumer-Doku abstimmen.
 3. Negative/ungültige Fälle sowie Kompatibilität in Fixtures und Tests abbilden. Bestehende Event-IDs und Feldbedeutungen nicht stillschweigend neu verwenden.
 4. Verbraucher und Migrationsbedarf dokumentieren. Eine veröffentlichte Schnittstelle nicht als kompatibel behaupten, ohne Tests/Consumer-Beleg.
 5. README-Tests ausführen; für Postgres/Testcontainers die dort genannte Docker-Voraussetzung berücksichtigen. Links und `git diff --check` prüfen.
