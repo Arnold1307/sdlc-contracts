@@ -1,5 +1,7 @@
 # sdlc-contracts: lokale Testdaten
 
+Contract-Änderungsablauf und Quellen: [Engineering-Leitfaden](engineering-guide.md).
+
 Dieses Repository enthält Vertragsdateien und synthetische Fixtures, keine
 Anwendung, Nutzerkonten oder Login-Oberfläche.
 
