@@ -116,3 +116,9 @@ Die Parser in Java und Python folgen den Regeln in `docs/factory-spec-v1.md`, Ab
 - [Event-Flow](docs/event-flow.md)
 - [Feed-Konsument](docs/feed-konsument.md)
 - [Factory-Spec v1](docs/factory-spec-v1.md)
+
+## Engineering-Leitfaden und Agenten
+
+- [Engineering- und Spezifikationsleitfaden](docs/engineering-guide.md)
+- [Agent-Anweisungen](AGENTS.md)
+- [Skills](.agents/skills/) und [Agents](.agents/agents/)
