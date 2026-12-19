@@ -5,7 +5,8 @@
   "trace_id": "c0ffee00c0ffee00c0ffee00c0ffee00",
   "source": { "system": "github-actions", "instance": "example-org/demo-service#run-1003" },
   "payload": {
-    "release_id": "v1.4.1",
+    "release_id": "sdlc-plattform@1.4.1",
+    "service": "sdlc-plattform",
     "environment": "staging",
     "from_version": "v1.4.1",
     "to_version": "v1.4.0",

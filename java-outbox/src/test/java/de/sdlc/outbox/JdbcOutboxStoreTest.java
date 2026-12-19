@@ -5,12 +5,15 @@ import org.junit.jupiter.api.Test;
 
 import javax.sql.DataSource;
 import java.time.Instant;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Verhalten von {@link JdbcOutboxStore} gegen echtes PostgreSQL (postgres:16-alpine). */
@@ -37,6 +40,40 @@ class JdbcOutboxStoreTest {
         assertTrue(store.enqueue(entry(id, T0)), "erstes Einreihen");
         assertFalse(store.enqueue(entry(id, T0)), "zweites Einreihen mit gleicher event_id ist ein No-op");
         assertEquals(1, store.due(T0, 10).size());
+    }
+
+    @Test
+    void enqueue_on_callers_transaction_commits_with_business_change() throws SQLException {
+        UUID id = UUID.randomUUID();
+
+        try (Connection connection = ds.getConnection()) {
+            connection.setAutoCommit(false);
+            assertTrue(store.enqueue(connection, entry(id, T0)));
+            assertFalse(PostgresTestDatabase.exists(ds, id), "uncommittete Outbox-Zeile bleibt unsichtbar");
+            connection.commit();
+        }
+
+        assertTrue(PostgresTestDatabase.exists(ds, id));
+    }
+
+    @Test
+    void enqueue_on_callers_transaction_rolls_back_with_business_change() throws SQLException {
+        UUID id = UUID.randomUUID();
+
+        try (Connection connection = ds.getConnection()) {
+            connection.setAutoCommit(false);
+            assertTrue(store.enqueue(connection, entry(id, T0)));
+            connection.rollback();
+        }
+
+        assertFalse(PostgresTestDatabase.exists(ds, id));
+    }
+
+    @Test
+    void enqueue_rejects_autocommit_connection() throws SQLException {
+        try (Connection connection = ds.getConnection()) {
+            assertThrows(IllegalStateException.class, () -> store.enqueue(connection, entry(UUID.randomUUID(), T0)));
+        }
     }
 
     @Test

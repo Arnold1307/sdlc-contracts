@@ -5,9 +5,14 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unreleased]
 
+### Geändert
+- `release.deployed` und `release.rolled_back`: neue Ereignisse verwenden `release_id` im dienstbezogenen Format `<service>@<semver>` und ein explizites `service`-Feld. Die bisherigen version-only IDs bleiben während der Migration schema-valid; Sender und Verbraucher können damit gestaffelt aktualisiert werden.
+- `task.handoff`: Payload-Kennung von `task_id` auf `task_ref` angeglichen; es gibt noch keinen aktiven Event-Sender, daher betrifft dies nur den vorläufigen Vertrag und seine Fixture.
+
 ### Hinzugefügt
 - Vorläufige Payload-Schemas und Event-Fixtures für `idea.accepted` und `idea.rejected` (Lodestar → SpecLab); Registry-Tests prüfen Umschlag, Quelle, Schlüssel und Schema.
 - `spec-approved.payload` (WS-25 T9, additiv, noch nicht veröffentlicht): optionale boolesche Felder `threat_model_required` und `threat_model_present`. company-mcp leitet daraus die Lücke `THREAT_MODEL_MISSING` ab. Der Sender setzt die Felder erst mit T10. Tests in `tests/test_threat_model_payload.py`.
+- `java-outbox` 0.3.0 (noch nicht veröffentlicht): `JdbcOutboxStore.enqueue(Connection, entry)` reiht Ereignisse in der vom Sender verwalteten Transaktion ein; Commit und Rollback sind mit PostgreSQL-Integrationstests abgedeckt.
 
 ## [2.2.0] – 2026-12-13
 

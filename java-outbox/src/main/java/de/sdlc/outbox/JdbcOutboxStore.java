@@ -20,7 +20,9 @@ import java.util.UUID;
 
 /**
  * JDBC-Speicher der Outbox (Tabelle {@code sdlc_outbox}, PostgreSQL). Verhält sich wie
- * {@link InMemoryOutboxStore}. Jede Methode ist eine einzelne Anweisung im Autocommit.
+ * {@link InMemoryOutboxStore}. Methoden ohne übergebene Verbindung laufen im Autocommit. Für atomare
+ * Fachänderungen kann {@link #enqueue(Connection, OutboxEntry)} innerhalb der Transaktion des Senders
+ * verwendet werden.
  *
  * <p>Die Tabelle legt {@link #createSchemaIfMissing()} über {@code sdlc-outbox-schema.sql} an, oder das
  * Migrationswerkzeug des Dienstes übernimmt dies mit demselben Skript.
@@ -65,15 +67,43 @@ public final class JdbcOutboxStore implements OutboxStore {
     @Override
     public boolean enqueue(OutboxEntry entry) {
         try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(ENQUEUE)) {
-            ps.setObject(1, entry.eventId());
-            ps.setString(2, entry.payload());
-            ps.setObject(3, toOffsetDateTime(entry.nextAttemptAt()));
-            ps.setInt(4, entry.attempts());
-            ps.setBoolean(5, entry.deadLetter());
-            return ps.executeUpdate() == 1;
+            return enqueue(ps, entry);
         } catch (SQLException e) {
             throw new OutboxStoreException("Einreihen fehlgeschlagen: " + entry.eventId(), e);
         }
+    }
+
+    /**
+     * Reiht das Ereignis über eine vom Aufrufer verwaltete Transaktionsverbindung ein.
+     *
+     * <p>Diese Methode ändert den Autocommit-Modus nicht, committet oder rollt nicht zurück und schließt
+     * die Verbindung nicht. Der Aufrufer besitzt die Verbindung und muss die Fachänderung und diesen
+     * Eintrag gemeinsam committen.
+     *
+     * @throws IllegalStateException wenn die Verbindung im Autocommit-Modus ist
+     */
+    public boolean enqueue(Connection transactionConnection, OutboxEntry entry) {
+        Objects.requireNonNull(transactionConnection, "transactionConnection fehlt");
+        Objects.requireNonNull(entry, "entry fehlt");
+        try {
+            if (transactionConnection.getAutoCommit()) {
+                throw new IllegalStateException("enqueue(Connection, ...) benötigt eine aktive Transaktion");
+            }
+            try (PreparedStatement ps = transactionConnection.prepareStatement(ENQUEUE)) {
+                return enqueue(ps, entry);
+            }
+        } catch (SQLException e) {
+            throw new OutboxStoreException("Einreihen fehlgeschlagen: " + entry.eventId(), e);
+        }
+    }
+
+    private static boolean enqueue(PreparedStatement ps, OutboxEntry entry) throws SQLException {
+        ps.setObject(1, entry.eventId());
+        ps.setString(2, entry.payload());
+        ps.setObject(3, toOffsetDateTime(entry.nextAttemptAt()));
+        ps.setInt(4, entry.attempts());
+        ps.setBoolean(5, entry.deadLetter());
+        return ps.executeUpdate() == 1;
     }
 
     @Override
