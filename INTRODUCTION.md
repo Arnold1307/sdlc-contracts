@@ -34,3 +34,9 @@ Zustellung oder das Ende-zu-Ende-Verhalten.
 Das Repository enthält synthetische gültige und ungültige Vertrags-Fixtures,
 keine Benutzerkonten oder Login-Oberfläche. Ausführung und Aussagegrenzen:
 [docs/local-demo.md](docs/local-demo.md).
+
+## Engineering-Leitfaden und Agenten
+
+- [Engineering- und Spezifikationsleitfaden](docs/engineering-guide.md)
+- [Agent-Anweisungen](AGENTS.md)
+- [Skills](.agents/skills/) und [Agents](.agents/agents/)
