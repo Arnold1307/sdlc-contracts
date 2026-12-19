@@ -8,7 +8,11 @@
   "additionalProperties": false,
   "required": ["release_id", "environment", "commit_range", "image_digest", "merged_tasks"],
   "properties": {
-    "release_id": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "release_id": {
+      "type": "string",
+      "pattern": "^(?:v[0-9]+\\.[0-9]+\\.[0-9]+|[a-z0-9][a-z0-9._-]*@[0-9]+\\.[0-9]+\\.[0-9]+)$"
+    },
+    "service": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
     "environment": { "enum": ["dev", "staging", "production"] },
     "commit_range": {
       "type": "object",

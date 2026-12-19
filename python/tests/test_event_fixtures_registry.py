@@ -56,8 +56,8 @@ REVIEW_FAILED_KEYS = {"run_id", "failure_code"}
 WIKI_UPDATED_KEYS = {"page", "revision", "spec_ref"}
 WIKI_UPDATED_OPTIONAL = {"spec_ref"}
 # Release payloads are produced by sdlc-plattform/.github/workflows/deploy.yml.
-RELEASE_DEPLOYED_KEYS = {"release_id", "environment", "commit_range", "image_digest", "merged_tasks"}
-RELEASE_ROLLED_BACK_KEYS = {"release_id", "environment", "from_version", "to_version", "reason"}
+RELEASE_DEPLOYED_KEYS = {"release_id", "service", "environment", "commit_range", "image_digest", "merged_tasks"}
+RELEASE_ROLLED_BACK_KEYS = {"release_id", "service", "environment", "from_version", "to_version", "reason"}
 INCIDENT_CLOSED_KEYS = {
     "incident_id", "severity", "summary", "ursache", "lehren", "betroffener_dienst",
     "release_id", "spec_ref", "ticket_url", "behebung",
@@ -114,6 +114,8 @@ OPTIONAL_PAYLOAD_KEYS = {
     "wiki-updated.json": WIKI_UPDATED_OPTIONAL,
     "review-completed.json": REVIEW_COMPLETED_OPTIONAL,
     "incident-closed.json": INCIDENT_CLOSED_OPTIONAL,
+    "release-deployed.json": {"service"},
+    "release-rolled-back.json": {"service"},
 }
 
 
@@ -210,3 +212,14 @@ def test_fixture_uses_only_example_org_addresses(name):
     text = (VALID_DIR / name).read_text("utf-8")
     for match in EMAIL.finditer(text):
         assert match.group(1) == "example.org", f"echte Domain in {name}: {match.group(0)}"
+
+
+@pytest.mark.parametrize(
+    ("name", "legacy_release_id"),
+    [("release-deployed.json", "v1.4.0"), ("release-rolled-back.json", "v1.4.1")],
+)
+def test_release_payload_schema_accepts_legacy_ids_during_migration(name, legacy_release_id):
+    payload = dict(_load(VALID_DIR / name)["payload"])
+    payload["release_id"] = legacy_release_id
+    payload.pop("service")
+    jsonschema.validate(payload, _payload_schema(name))

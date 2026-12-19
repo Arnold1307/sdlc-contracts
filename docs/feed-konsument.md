@@ -24,7 +24,7 @@ GET /api/v1/events?types=release.deployed&after=0&limit=100
 X-Company-Mcp-Token: cst_...
 ```
 
-Mehrere Typen können wiederholt oder kommasepariert angegeben werden (höchstens 50). Optional sind `service`, `environment` und `spec_ref`; `environment` wird gegen `payload.environment` gefiltert. `limit` muss zwischen 1 und 500 liegen.
+Mehrere Typen können wiederholt oder kommasepariert angegeben werden (höchstens 50). Optional sind `service`, `environment` und `spec_ref`. `service` filtert rückwärtskompatibel entweder nach `source.system` oder nach `payload.service`; `environment` wird gegen `payload.environment` gefiltert. `limit` muss zwischen 1 und 500 liegen.
 
 Antwort:
 
@@ -95,3 +95,19 @@ Ereignisverarbeitung und Backoff ausdrücklich dem aufrufenden Dienst.
 ## Verbleibende Betriebschecks
 
 Der lokale PostgreSQL-16-Testcontainer-Nachweis für 1 Mio. Ereignisse und `limit=500` liegt bei p95 4,67 ms (100 Messungen nach 10 Warmups). Das ist kein produktionsnaher Hardware- oder Netzwerknachweis. Konsumentenmetriken und die Alarmregel sind lokal implementiert; Live-Scrape und Alertmanager-Zustellung sind noch separat abzunehmen.
+
+## Produktionsfreigabe (Go/No-go)
+
+Der Feed gilt erst als produktionsbereit, wenn alle Gates belegt sind. Ein lokaler Testlauf
+oder ein grüner Fixture-Check ersetzt keine Laufzeitabnahme.
+
+| Gate | Erforderlicher Nachweis | Aktueller Stand |
+|---|---|---|
+| Funktion und Mandantentrennung | CI-Tests für Cursor/Paginierung, Filter, Berechtigungen und Fremdmandanten-Isolation auf dem freizugebenden Commit | Lokal getestet; GitHub-CI für diesen Stand nicht live abgefragt |
+| Leistungsziel | Produktionsnaher Datensatz mit 1 Mio. Ereignissen, `limit=500`, p95 < 300 ms | Testcontainer: p95 4,67 ms; Produktionsmessung offen |
+| Konsumentenüberwachung | Prometheus-Scrape der Poll-/Backlog-Metriken und erfolgreiche Auslösung/Auflösung des 15-Minuten-Alarms | Implementiert; Live-Scrape und Alertmanager-Zustellung offen |
+| Konsumentenbetrieb | Jeder produktive Konsument persistiert Cursor und Ereignisverarbeitung atomar, dedupliziert über `event_id` und behandelt 429/5xx mit Backoff | Vorgabe dokumentiert; je Konsument nachzuweisen |
+
+Ein offenes Gate bedeutet **No-go für produktive Feed-Nutzung**. Den Status und die
+konkreten Mess-/Run-Referenzen im führenden [Projektstatus](../../sdlc-plattform/PROJEKTSTATUS.md)
+aktualisieren; keine Produktionsfreigabe allein aus dem Benchmark ableiten.

@@ -1,6 +1,6 @@
 # sdlc-outbox
 
-Maven artifact `de.sdlc:sdlc-outbox:0.2.0` provides JDBC and in-memory outbox stores for Java senders.
+Maven artifact `de.sdlc:sdlc-outbox:0.3.0` provides JDBC and in-memory outbox stores for Java senders.
 The Maven coordinates and GitHub Packages destination are configured in `pom.xml`. The artifact is
 not published by CI on ordinary branch builds or pull requests.
 
@@ -16,6 +16,9 @@ not published by CI on ordinary branch builds or pull requests.
   dead-lettered for operator review.
 - Delivery is at least once. If a recipient accepted an event but the sender timed out before reading
   the receipt, the event is retried; the receiver must use `event_id` for idempotency.
+- `JdbcOutboxStore.enqueue(Connection, entry)` writes through the caller's non-autocommit connection.
+  The caller owns the connection and transaction; commit or rollback the business change and outbox row
+  together. The original `enqueue(entry)` overload remains available and uses its own connection.
 
 ## Consumer setup
 
@@ -26,7 +29,7 @@ Published artifacts are hosted in GitHub Packages. Configure a Maven repository 
 <dependency>
   <groupId>de.sdlc</groupId>
   <artifactId>sdlc-outbox</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
 </dependency>
 ```
 

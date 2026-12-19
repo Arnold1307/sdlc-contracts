@@ -1,8 +1,8 @@
 """Payload-Schemas für task.handoff (vorläufig) und spec.approved (bestätigt durch SpecLab, Vertrag 2.2.0).
 
 Für task.handoff gibt es noch keinen Sender-Code; die Prüfung stützt sich dort nur auf die Fixture unter
-fixtures/events/valid/. Ändert sich ein Payload, muss Fixture und Schema gemeinsam angepasst werden,
-und der CHANGELOG bekommt einen Vermerk.
+fixtures/events/valid/. Die Kennung heißt task_ref wie in den anderen task.*-Verträgen. Ändert sich ein
+Payload, müssen Fixture und Schema gemeinsam angepasst werden und der CHANGELOG bekommt einen Vermerk.
 """
 
 import json
@@ -23,7 +23,7 @@ FIXTURES = {
     "task-handoff.json": (
         "task.handoff",
         "task-handoff.payload.schema.json",
-        {"task_id", "target"},
+        {"task_ref", "target"},
     ),
     "spec-approved.json": (
         "spec.approved",

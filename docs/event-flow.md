@@ -1,12 +1,12 @@
 # Ereignisablauf: von der Spec bis zum Release
 
-Status: Arbeitsstand · Gilt für die Ereignisse unter `fixtures/events/` und `schemas/payloads/` · zuletzt gegen den lokalen company-mcp-Stand am 18.12.2026 abgeglichen.
+Status: Arbeitsstand · Gilt für die Ereignisse unter `fixtures/events/` und `schemas/payloads/` · zuletzt am 19.12.2026 mit den lokalen Sendern und Vertragsprüfungen abgeglichen.
 
 Projektüberblick: [README](../README.md) · [Introduction](../INTRODUCTION.md) · [Vertragsübersicht](overview.svg)
 
 Dieses Dokument zeigt, welches System welches Ereignis sendet und wie die Ereignisse zusammenhängen. Die Payload-Schemas sind für mehrere Ereignisse weiterhin **vorläufig**. Fest sind der Umschlag (`sdlc-event/v1`) und die Empfangsbestätigung (`sdlc-receipt/v1`).
 
-Die Aussagen stützen sich auf Fixtures, Schemas und den Registry-Test `python/tests/test_event_fixtures_registry.py`. Der Empfänger-Code liegt in company-mcp. Der WS-24-Feed ist dort am 18.12. lokal umgesetzt und committed (lokaler Branch `main`, ein Commit vor `origin/main`); sein Performance- und Betriebsnachweis steht aus. Die Lodestar- und SpecLab-Repositories halten versionierte CI-Snapshots von Umschlag, Payload-Schemas und Fixtures; die vollständigen Envelope- und Payload-Tests bestehen lokal.
+Die Aussagen stützen sich auf Fixtures, Schemas, Sender-Tests und den Registry-Test `python/tests/test_event_fixtures_registry.py`. Der company-mcp-Feed ist lokal implementiert; der dokumentierte PostgreSQL-Testcontainer-Benchmark ist kein Produktionsnachweis. Lodestar und SpecLab prüfen versionierte CI-Snapshots der von ihnen verwendeten Umschlag- und Payload-Verträge. Snapshot-Änderungen müssen zusammen mit dem Quell-Commit aktualisiert werden.
 
 ## 1. Hauptablauf
 
@@ -25,7 +25,7 @@ sequenceDiagram
     Note over SL: idea.accepted legt Work Item + DRAFT-Spec an; idea.rejected wird ohne Work Item quittiert
     SL->>AC: spec.approved (spec_ref: ref, version, checksum)
     AC->>AC: task.created (task_ref, title, column)
-    PS->>AC: task.handoff (task_id, target)
+    PS->>AC: task.handoff (task_ref, target)
     PS->>PS: review.started (run_id)
     PS->>AC: review.completed (run_id, findings, report_sha256, task_ref, merge_commit)
     Note over PS: bei Fehler: review.failed (run_id, failure_code)
@@ -47,7 +47,7 @@ company-mcp nimmt Ereignisse über `POST /api/v1/events` an, prüft den Umschlag
 | `spec_ref` (ref, version, checksum) | Spec-Version mit Ereignissen, die daraus entstehen |
 | `idea_ref` | Lodestar-Idee mit dem von SpecLab angelegten Work Item |
 | `task_ref` | `task.created`, `review.completed`, `review.feedback`, `merge.approved`, `task.done` |
-| `task_id` | `task.handoff` (anderer Name, siehe Abschnitt 4) |
+| `task_ref` | `task.handoff` (wie die übrigen `task.*`-Ereignisse; siehe Abschnitt 4) |
 | `merge_commit` | `review.completed`, `merge.approved`, `task.done` |
 | `run_id` | `review.started`, `review.completed`, `review.failed` |
 | `commit_range`, `merged_tasks` | `release.deployed` mit den Tasks eines Releases |
@@ -58,7 +58,7 @@ Fehlt ein Glied, entsteht im Nachweis eine Lücke, z. B. `MERGE_WITHOUT_REVIEW_R
 
 ## 3. Zustellung und Quittung
 
-1. Der Sender legt das Ereignis in die Outbox (`java-outbox`, Klasse `JdbcOutboxStore`). Der Eintrag wird im Autocommit geschrieben, siehe Abschnitt 4.
+1. Sender mit persistentem Relay speichern Ereignisse in einer Outbox. Fachänderung und Outbox-Zeile müssen dieselbe Datenbanktransaktion teilen.
 2. Das Relay (`OutboxRelay.runOnce`) holt fällige Einträge mit einer Lease von 2 Minuten (`FOR UPDATE SKIP LOCKED`) und schickt sie ab.
 3. Der Empfänger antwortet mit `sdlc-receipt/v1`:
 
@@ -70,7 +70,7 @@ Fehlt ein Glied, entsteht im Nachweis eine Lücke, z. B. `MERGE_WITHOUT_REVIEW_R
 | `rejected` oder permanenter HTTP-4xx | Dead Letter |
 | ungültige Quittung | Dead Letter |
 
-Die Zustellung erfolgt **mindestens einmal**. Empfänger müssen deshalb über `event_id` deduplizieren.
+Die Zustellung über das Relay erfolgt **mindestens einmal**. Empfänger müssen deshalb über `event_id` deduplizieren. Nicht alle derzeitigen Event-Sender verwenden dieses Relay; direkte HTTP-Sender und Datei-Fallbacks haben diese Retry-Garantie nicht.
 
 ### Idempotenz bei Alarmen
 
@@ -82,21 +82,20 @@ Die Alarm-Ereignisse sind deterministisch gebaut (siehe Registry-Test):
 
 Derselbe Alarm ergibt also immer dieselbe `event_id`. Wiederholungen werden als `duplicate` erkannt.
 
-## 4. Offene Punkte
+## 4. Implementierungsstand und offene Punkte
 
 Diese Punkte sind im Repo nicht entschieden. Sie betreffen die Empfänger- und Senderseiten.
 
-1. **Atomarität von Ereignis und Geschäftsänderung ist nicht gelöst.** `JdbcOutboxStore.enqueue` läuft im Autocommit auf einer eigenen Verbindung. Ein Sender kann das Ereignis deshalb nicht im selben Commit wie seine fachliche Änderung speichern. Die API bietet dafür keinen Weg. Zu klären: Soll die Outbox eine Verbindung oder Transaktion übernehmen können?
-2. **Atomare Geschäftsänderung und Outbox.** Die company-mcp-Empfangsseite speichert atomar; die gemeinsame `java-outbox` muss für Sender ihre Verbindung/Transaktion übernehmen können, damit Fachänderung und Outbox-Eintrag gemeinsam committen.
-3. **Feldname `task_id` gegenüber `task_ref`.** `task.handoff` nutzt `task_id`, alle übrigen `task.*`-Ereignisse `task_ref`. Zu entscheiden: vereinheitlichen oder bewusst beibehalten.
-4. **Payload-Schemas ohne vollständige Senderabdeckung.** Für `task.handoff` gibt es nur eine Fixture; das Schema ist als vorläufig markiert. `spec.approved` ist seit 2.2.0 vom Sender SpecLab bestätigt. Sender-Konformität muss je Ereignistyp im jeweiligen CI-Gate nachgewiesen werden.
-5. **Vorläufige Payloads.** Mehrere Payload-Schemas tragen weiterhin den Vermerk „VORLÄUFIG“. Die Lodestar- und SpecLab-CI prüfen den `sdlc-event/v1`-Umschlag sowie die Payloads `idea.accepted` und `idea.rejected` gegen versionierte Snapshots aus diesem Repo (`contracts/lodestar/`, Quellstand `036bfe5`). Die Snapshots werden nicht automatisch aktualisiert und belegen keine Live-Zustellung. Normative Freigabe der Payloads bleibt offen; weitere vorläufige Verträge müssen mit den jeweiligen Sendern abgeglichen werden.
-6. **Feed-Betriebsnachweis fehlt.** Konsumentenmetriken, Sentinel-Alarm bei 15 Minuten Inaktivität, Java-/Python-Beispielclients und Lastmessung mit 1 Mio. Ereignissen sind offen. Die lokale WS-24-Implementierung ist nicht als produktionsbereit zu werten.
-7. **Release-Payloads als Vorschlag.** `release.deployed` und `release.rolled_back` müssen mit dem echten Deploy-Verhalten von Slipway abgeglichen werden.
+1. **Outbox-API:** `JdbcOutboxStore.enqueue(entry)` nutzt weiterhin eine eigene Autocommit-Verbindung. Die neue Überladung `enqueue(connection, entry)` schreibt in die vom Sender verwaltete Transaktion und wird durch Commit-/Rollback-Integrationstests abgesichert. Sie muss von jedem Sender explizit verwendet werden; die API allein macht direkte HTTP-Sender nicht dauerhaft zustellbar.
+2. **Senderabdeckung:** Sender- und Fixture-Konformitätstests existieren in den jeweiligen Repositories, sind aber kein zentraler Laufzeitnachweis und decken keine Zustellung ab. Für neue Sender muss CI sowohl den Umschlag als auch die Payload gegen den gepinnten Vertrag prüfen.
+3. **Snapshot-Pflege:** Lodestar und SpecLab halten versionierte Vertrags-Snapshots. Änderungen am Quellvertrag müssen mit Snapshot, Fixture und Quell-Commit aktualisiert werden; die Snapshots werden nicht automatisch aus dem privaten Vertrags-Repository gezogen.
+4. **Vorläufige Payloads:** Mehrere Payload-Schemas tragen weiterhin den Vermerk „VORLÄUFIG“. `spec.approved` ist seit 2.2.0 vom Sender SpecLab bestätigt. Andere vorläufige Verträge brauchen die Bestätigung der jeweiligen Sender und Empfänger.
+5. **Feed-Betriebsnachweis:** Metriken, 15-Minuten-Alarm und Java-/Python-Beispielclients sind lokal implementiert. Der lokale Testcontainer-Benchmark für 1 Mio. Ereignisse mit `limit=500` ergab p95 4,67 ms; Live-Scrape, Alertmanager-Zustellung und produktionsnahe Lastmessung bleiben offen.
+6. **Release-Kennungen:** Neue Deploy-Ereignisse verwenden `service@semver` plus `service`. Version-only Kennungen bleiben während der Migration schema-valid. Die endgültige Ablehnung des Altformats ist eine inkompatible Vertragsänderung und erfordert eine neue Major-Version.
 
 ## 5. Was sicher ist
 
-- Umschlag, Quittung und Zustellregeln (`sdlc-event/v1`, `sdlc-receipt/v1`, `java-outbox`)
+- Umschlag, Quittung und Zustellregeln (`sdlc-event/v1`, `sdlc-receipt/v1`, `java-outbox`); die JDBC-Outbox kann nun innerhalb der Caller-Transaktion einreihen
 - company-mcp empfängt und speichert Ereignisse mandantenisoliert; `GET /api/v1/events/{eventId}` ist der WS-25-Einzelereignis-Lesepfad
 - Die Absender-Systeme je Ereignistyp, abgesichert durch den Registry-Test
 - Die Prüfung, dass Payload-Schlüssel und Fixtures übereinstimmen
