@@ -25,3 +25,8 @@ Dieses Repository ist die gemeinsame Quelle für SDLC-Ereignis-/Evidence-Verträ
 
 Verträge transportieren Daten zwischen Komponenten: keine Geheimnisse oder unnötigen personenbezogenen Daten hinzufügen. Schemas begrenzen Form und Typ, ersetzen aber nicht fachliche Validierung und Autorisierung des Consumers.
 
+## Git-Historie und Pull Requests
+
+Für freigegebene Historienbereinigungen gilt die lokale
+[Checkliste](../.agents/skills/git-historienbereinigung/SKILL.md): Zugangsdaten zuerst
+sperren oder rotieren, Referenzen und Sicherungen prüfen und GitHub-PR-Refs gesondert behandeln.
