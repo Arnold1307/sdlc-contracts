@@ -2,12 +2,18 @@
 
 **Lokale Testdaten:** Dieses Vertrags-Repository hat keine Nutzerkonten oder
 Login-UI. Verwende die synthetischen Gueltig-/Ungueltig-Fixtures unter
-[`fixtures/`](fixtures/) und fuehre die Schema-Tests aus `tests/` aus; ein
-authentifizierter UI-Screenshot ist nicht anwendbar. [Details](docs/local-demo.md).
+[`fixtures/`](fixtures/) und fuehre die Schema-Tests aus `tests/` aus; eine
+Oberfläche zum Anmelden gibt es nicht. [Details](docs/local-demo.md).
 
 Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, company-mcp, company-brain und Pipeline. Dieses Repo ist die einzige Quelle für diese Formate.
 
 > Einstieg: [Introduction](INTRODUCTION.md) · [Vertragsübersicht](docs/overview.svg) · [Event-Flow](docs/event-flow.md) · [Factory-Spec](docs/factory-spec-v1.md)
+
+## So sieht es aus
+
+![sdlc-spec: Entwurf anlegen, freigeben, prüfen und eine nachträgliche Änderung erkennen](docs/screenshots/sdlc-spec.png)
+
+**Was du siehst:** Eine Anforderung lebt als Datei im Repo. Unfertige Specs lassen sich nicht freigeben, und eine Änderung nach der Freigabe fällt als `CHECKSUM_MISMATCH` auf. Anleitung: [Mit Dateien starten](docs/ohne-speclab-starten.md).
 
 ## Inhalt
 
@@ -25,7 +31,7 @@ Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, company-mcp, company-br
   - `payloads/`: Payload-Schemas für 18 Ereignistypen, einschließlich der vorläufigen Lodestar-Payloads `idea.accepted` und `idea.rejected`.
 - `fixtures/factory-spec/`: Konformitätsdateien. Gültige Specs mit `*.expected.json`, ungültige mit `*.error`
 - `fixtures/events/`: Ereignis-Fixtures (`valid/`, `invalid/`) gegen den Umschlag und die Payload-Schemas
-- `Lodestar` und `SpecLab` enthalten versionierte CI-Snapshots von `sdlc-event/v1` und den vorläufigen `idea.accepted`-/`idea.rejected`-Verträgen unter `contracts/lodestar/`; da das Quell-Repo privat ist, werden sie nach einem Contract-Commit bewusst per lokalem Synchronisierungsskript aktualisiert.
+- `Lodestar` und `SpecLab` enthalten versionierte CI-Snapshots von `sdlc-event/v1` und den vorläufigen `idea.accepted`-/`idea.rejected`-Verträgen unter `contracts/lodestar/`, damit ihre CI ohne Zugriff auf dieses Repo läuft. Sie werden nach einem Contract-Commit bewusst per lokalem Synchronisierungsskript aktualisiert.
 - Nach einem Contract-Commit lassen sich die zwei Snapshots mit `python tools/sync_event_snapshots.py --write --source-commit <40-stellige-sha>` gemeinsam aktualisieren; `--check` prüft Dateien und Commit-Pins ohne Änderungen.
 - `fixtures/evidence/`: Nachweis-Fixtures (`valid/`, `invalid/`) für `sdlc-evidence/v1`
 - `python/src/sdlc_contracts/evidence_cli.py`: CLI `sdlc-evidence verify <nachweis.json> [--previous <voriger-nachweis.json>]`. Prüft Hash, Verkettung mit dem Vorgänger und Status gegen Lücken. Das JSON-Schema prüft sie nicht; das leistet die Testsuite (`tests/test_evidence_invalid_reasons.py`). Exit 0 = in Ordnung, 1 = Befund, 2 = Aufruffehler. Die Prüfung gegen SpecLab ist nicht enthalten.
@@ -120,6 +126,13 @@ Die Parser in Java und Python folgen den Regeln in `docs/factory-spec-v1.md`, Ab
 - [Event-Flow](docs/event-flow.md)
 - [Feed-Konsument](docs/feed-konsument.md)
 - [Factory-Spec v1](docs/factory-spec-v1.md)
+
+## Mitwirken und Sicherheit
+
+- **`main` ist geschützt.** Nur der Inhaber `Arnold1307` kann dort pushen oder Pull Requests mergen. Force-Push und Löschen von `main` sind für alle gesperrt.
+- **Änderungen von anderen** laufen über einen eigenen Branch oder Fork und einen Pull Request. Zuständig für das Review ist laut [CODEOWNERS](.github/CODEOWNERS) der Inhaber.
+- **Keine Geheimnisse ins Repo.** `.env`-Dateien und private Schlüssel sind per `.gitignore` ausgeschlossen; Secret Scanning mit Push Protection ist eingeschaltet.
+- **Sicherheitslücken** bitte vertraulich melden: [SECURITY.md](SECURITY.md).
 
 ## Engineering-Leitfaden und Agenten
 
