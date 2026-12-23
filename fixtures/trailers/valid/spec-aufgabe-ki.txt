@@ -1,0 +1,7 @@
+feat: Login mit Passwort
+
+Login prüft das Passwort gegen den Hash.
+
+Spec-Ref: SPEC-21
+Task-Ref: 7f3c2a
+Assisted-by: ACTOR (claude-opus-5-5)
