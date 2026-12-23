@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.optional-dependencies]
+check = ["jsonschema>=4.18"]
 test = ["pytest>=8", "jsonschema>=4.18"]
 
 [tool.hatch.build.targets.wheel]
@@ -20,6 +21,7 @@ packages = ["src/sdlc_contracts"]
 "../fixtures" = "sdlc_contracts/fixtures"
 
 [project.scripts]
+sdlc-events = "sdlc_contracts.events_cli:run"
 sdlc-evidence = "sdlc_contracts.evidence_cli:run"
 
 [tool.pytest.ini_options]

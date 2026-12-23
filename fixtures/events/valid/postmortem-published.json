@@ -1,0 +1,27 @@
+{
+  "event_id": "0271497a-481f-56b6-97ba-c63c84778b28",
+  "event_type": "postmortem.published",
+  "occurred_at": "2026-12-15T15:00:00Z",
+  "trace_id": "32a24d1f14ecd339ab03061c12229abb",
+  "source": {
+    "system": "phoenix",
+    "instance": "ci"
+  },
+  "payload": {
+    "incident_id": "INC-2026-1",
+    "url": "incidents/INC-2026-1.md",
+    "lessons": [
+      "Jeder Fremdaufruf braucht eine Zeitgrenze"
+    ],
+    "contributing_factors": [
+      "Zahlungsaufruf ohne Zeitgrenze"
+    ],
+    "action_items": [
+      {
+        "text": "Zeitgrenze für Zahlungsaufrufe",
+        "kind": "prevent",
+        "due": "2027-01-10"
+      }
+    ]
+  }
+}

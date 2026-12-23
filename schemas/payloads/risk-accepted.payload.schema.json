@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "risk-accepted.payload.schema.json",
+  "title": "Payload risk.accepted (vorläufig)",
+  "description": "Ein Risiko wurde von einem Menschen bis zu einem Datum akzeptiert. Abgeleitet aus dem Sender keystone.",
+  "$comment": "status: vorläufig. Ändern nur mit Vermerk im Changelog, bis Sender und Empfänger denselben Stand haben.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "design_ref",
+    "id",
+    "stride",
+    "accepted_by",
+    "review_on"
+  ],
+  "properties": {
+    "design_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^T-.+"
+    },
+    "stride": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accepted_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review_on": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    }
+  }
+}
