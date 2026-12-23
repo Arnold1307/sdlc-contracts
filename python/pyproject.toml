@@ -23,6 +23,7 @@ packages = ["src/sdlc_contracts"]
 [project.scripts]
 sdlc-events = "sdlc_contracts.events_cli:run"
 sdlc-evidence = "sdlc_contracts.evidence_cli:run"
+sdlc-spec = "sdlc_contracts.spec_cli:run"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
