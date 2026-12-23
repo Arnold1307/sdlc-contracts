@@ -40,6 +40,8 @@ feat: Reset-Link versenden
 Spec-Ref: SPEC-1
 ```
 
+Schreibweise, mehrere Anforderungen, `Assisted-by` und die Testkennung sind in [docs/trailer-v1.md](trailer-v1.md) festgelegt.
+
 ```python
 # SPEC-1#AK-1
 def test_link_kommt_an(): ...
