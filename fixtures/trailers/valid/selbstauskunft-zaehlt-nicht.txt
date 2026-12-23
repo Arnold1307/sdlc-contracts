@@ -1,0 +1,4 @@
+feat: Freigabe nachtragen
+
+Spec-Ref: SPEC-21
+Approved-by: Petra <petra@example.com>

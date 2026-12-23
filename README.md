@@ -14,6 +14,7 @@ Gemeinsame Formate zwischen SpecLab, ACTOR, ai-learning, company-mcp, company-br
 - `docs/factory-spec-v1.md`: normative Beschreibung des Markdown-Formats `factory-spec/v1`
 - `docs/observability-java.md`: gemeinsames Micrometer-/OTLP-Muster für Java-Dienste (WS-02)
 - `docs/event-flow.md`: Ablauf der Ereignisse von `spec.approved` bis `release.deployed`, Zustellung und offene Punkte
+- `docs/trailer-v1.md`: normative Trailer `Spec-Ref`, `Task-Ref`, `Assisted-by` für Commits und Pull Requests, Testbeleg `SPEC-21#AK-1` und Freigaben als Selbstauskunft. Konformität: `fixtures/trailers/`, `tests/test_trailers.py`
 - `docs/feed-konsument.md`: Authentisierung, Cursor-Verarbeitung und Betriebsregeln für den company-mcp Feed
 - `examples/feed-clients/`: getestete Java- und Python-HTTP-Beispiele für den Feed (ohne Cursor-Datenbank oder Retry-Policy)
 - `schemas/`: JSON Schemas
