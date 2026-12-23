@@ -1,0 +1,15 @@
+{
+  "event_id": "4edd4e06-8e3a-59f8-aeed-42b31ce8141a",
+  "event_type": "incident.resolved",
+  "occurred_at": "2026-12-15T15:00:00Z",
+  "trace_id": "7a057fa42ec625b827a56b8c7baabded",
+  "source": {
+    "system": "phoenix",
+    "instance": "ci"
+  },
+  "payload": {
+    "incident_id": "INC-2026-1",
+    "resolved_at": "2026-12-15T14:40:00Z",
+    "mitigation": "rollback"
+  }
+}

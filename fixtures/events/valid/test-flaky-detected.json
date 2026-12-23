@@ -1,0 +1,16 @@
+{
+  "event_id": "4dd28900-18b5-5b41-9f64-d97a1d138cc3",
+  "event_type": "test.flaky_detected",
+  "occurred_at": "2026-12-15T15:00:00Z",
+  "trace_id": "e0348dbb7723d2f8be7b7526b39b1fa4",
+  "source": {
+    "system": "crucible",
+    "instance": "ci"
+  },
+  "payload": {
+    "repo": "shop",
+    "test": "Storno › [AK-2] erstattet",
+    "commit": "4f1c2a9be0d37c5581fa6e2b90c4d7e8a1b2c3d4",
+    "suggested_until": "2026-12-29"
+  }
+}

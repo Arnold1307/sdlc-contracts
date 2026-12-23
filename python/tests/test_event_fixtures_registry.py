@@ -101,6 +101,47 @@ FIXTURES = {
     "idea-rejected.json": (
         "idea.rejected", "lodestar", IDEA_REJECTED_KEYS, "idea-rejected.payload.schema.json"
     ),
+    # Phasenwerkzeuge (Keystone bis Phoenix), jeweils <Repo>/src/<paket>/
+    "design-approved.json": (
+        "design.approved", "keystone", {"design_ref", "spec_ref", "adrs", "interfaces", "containers", "data_classes", "threat_model", "approvals", "source"},
+        "design-approved.payload.schema.json"
+    ),
+    "risk-accepted.json": (
+        "risk.accepted", "keystone", {"design_ref", "id", "stride", "accepted_by", "review_on"},
+        "risk-accepted.payload.schema.json"
+    ),
+    "build-completed.json": (
+        "build.completed", "foundry", {"artifact_digest", "repo", "component", "commit", "version", "slsa_level", "stages", "duration_s"},
+        "build-completed.payload.schema.json"
+    ),
+    "test-flaky-detected.json": (
+        "test.flaky_detected", "crucible", {"repo", "test", "commit", "suggested_until"},
+        "test-flaky-detected.payload.schema.json"
+    ),
+    "security-gate-evaluated.json": (
+        "security.gate_evaluated", "aegis", {"artifact_digest", "environment", "result", "policy_version", "findings", "exception_ids", "scanners"},
+        "security-gate-evaluated.payload.schema.json"
+    ),
+    "release-blocked.json": (
+        "release.blocked", "slipway", {"release_id", "environment", "failed_rules", "override_requested"},
+        "release-blocked.payload.schema.json"
+    ),
+    "slo-budget-exhausted.json": (
+        "slo.budget_exhausted", "sentinel", {"slo_id", "service", "remaining", "window", "burn_rate_1h"},
+        "slo-budget-exhausted.payload.schema.json"
+    ),
+    "incident-opened.json": (
+        "incident.opened", "phoenix", {"incident_id", "severity", "service", "environment", "started_at", "source", "suspected_deployment_id"},
+        "incident-opened.payload.schema.json"
+    ),
+    "incident-resolved.json": (
+        "incident.resolved", "phoenix", {"incident_id", "resolved_at", "mitigation"},
+        "incident-resolved.payload.schema.json"
+    ),
+    "postmortem-published.json": (
+        "postmortem.published", "phoenix", {"incident_id", "url", "lessons", "contributing_factors", "action_items"},
+        "postmortem-published.payload.schema.json"
+    ),
 }
 # Optionale Payload-Schlüssel (fehlen im Payload, wenn der Sender sie nicht setzt)
 # Vertrag 2.2.0 (WS-25 T1): optionale Felder, die im Schema stehen, aber nicht in jeder Fixture vorkommen.
@@ -116,6 +157,7 @@ OPTIONAL_PAYLOAD_KEYS = {
     "incident-closed.json": INCIDENT_CLOSED_OPTIONAL,
     "release-deployed.json": {"service"},
     "release-rolled-back.json": {"service"},
+    "incident-opened.json": {"suspected_deployment_id"},
 }
 
 
