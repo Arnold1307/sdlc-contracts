@@ -21,7 +21,7 @@ Fixtures, die Factory-Spec-Dokumentation und getestete Java-/Python-Helfer.
 2. Die passenden Fixture-, Python-, Java- oder Outbox-Tests ausführen.
 3. Kompatibilität mit Sendern und Empfängern abstimmen, bevor ein nicht
    abwärtskompatibles Format veröffentlicht wird.
-4. Consumer-Repositories ohne Lesezugriff auf dieses private Repo können
+4. Consumer-Repositories ohne Lesezugriff auf dieses Repo können
    gepinnte CI-Snapshots enthalten. Jeden Snapshot samt dokumentiertem Quell-
    Commit aktualisieren; Snapshots werden nicht automatisch synchronisiert.
 
