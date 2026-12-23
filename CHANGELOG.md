@@ -5,6 +5,10 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unreleased]
 
+### Sicherheit
+
+- Java-Beispiel für den Feed nutzt `jackson-databind` 2.23.1 statt 2.17.2 (12 gemeldete Lücken).
+
 ### Hinzugefügt
 - Vertrag `docs/trailer-v1.md` (normativ) für die Trailer der SDLC-Kette: `Spec-Ref` (eine oder mehrere Anforderungen), `Task-Ref`, `Assisted-by` mit optionalem Modell, Testbeleg nur mit voller Referenz `<ref>#<AK-n>`, Freigaben nur aus Forge oder Freigabe-Export. Konformität: 6 gültige und 6 ungültige Fälle unter `fixtures/trailers/`, Referenzauswertung in `tests/test_trailers.py` (20 Prüfungen). Bekannte Abweichungen von ReleaseProof und Pipeline stehen in Abschnitt 9.
 
