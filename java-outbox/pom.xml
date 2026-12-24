@@ -62,6 +62,12 @@
         <artifactId>slf4j-api</artifactId>
         <version>2.0.20</version>
       </dependency>
+      <!-- Test-Transitivität (Testcontainers): 1.24.0 hat GHSA-4265-ccf5-phj5 und GHSA-4g9r-vxhx-9pgx; Fix ab 1.26.0. -->
+      <dependency>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-compress</artifactId>
+        <version>1.28.0</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
   <build>
