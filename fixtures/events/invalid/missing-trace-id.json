@@ -1,0 +1,7 @@
+{
+  "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+  "event_type": "task.handoff",
+  "occurred_at": "2026-11-08T10:15:42Z",
+  "source": { "system": "pipeline", "instance": "pruefstand-ci" },
+  "payload": {}
+}

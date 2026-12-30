@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alert-firing.payload.schema.json",
+  "title": "Payload alert.firing (vorläufig)",
+  "description": "Payload des Ereignisses alert.firing (WS-23 A-4): ein Alertmanager-Alarm mit status firing. Form nach company-mcp incidents/AlertmanagerEventMapper.toEvent. alertname, service und severity sind null, wenn das Label fehlt. VORLÄUFIG: Die Spec legt das Payload nicht fest; der Name steht nur im Code.",
+  "$comment": "vorläufig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["alertname", "service", "severity", "fingerprint", "starts_at"],
+  "properties": {
+    "alertname": { "type": ["string", "null"], "minLength": 1 },
+    "service": { "type": ["string", "null"], "minLength": 1 },
+    "severity": { "type": ["string", "null"], "minLength": 1 },
+    "fingerprint": { "type": "string", "minLength": 1 },
+    "starts_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    }
+  }
+}

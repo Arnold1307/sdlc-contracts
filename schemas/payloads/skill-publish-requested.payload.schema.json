@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "skill-publish-requested.payload.schema.json",
+  "title": "Payload skill.publish_requested (vorläufig)",
+  "description": "Payload des Ereignisses skill.publish_requested aus company-mcp (SubmissionService -> SkillPublishRequestedPublisher): Mandant, Einreichung, Skill-Name, vorgeschlagene Version und Autor-ID. VORLÄUFIG: Löst in WS-11 einen automatischen Regressionslauf gegen den aktuellen Benchmark-Stand aus.",
+  "$comment": "status: vorläufig. Ändern nur mit Vermerk im Changelog, bis Sender und Empfänger denselben Stand haben.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tenant_id", "submission_id", "submission_key", "skill_name", "proposed_version", "author_id"],
+  "properties": {
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "submission_id": { "type": "string", "minLength": 1 },
+    "submission_key": { "type": "string", "minLength": 1 },
+    "skill_name": { "type": "string", "minLength": 1 },
+    "proposed_version": { "type": "string", "minLength": 1 },
+    "author_id": { "type": "string", "minLength": 1 }
+  }
+}

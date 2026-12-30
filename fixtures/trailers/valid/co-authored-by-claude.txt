@@ -1,0 +1,4 @@
+fix: Zeitzone korrigieren
+
+Spec-Ref: 001-login
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

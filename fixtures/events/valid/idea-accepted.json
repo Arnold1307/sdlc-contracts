@@ -1,0 +1,36 @@
+{
+  "event_id": "a9b4e6d2-8c31-4f75-9b20-31e7c8a9d501",
+  "event_type": "idea.accepted",
+  "occurred_at": "2026-12-18T10:15:00Z",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "source": {
+    "system": "lodestar",
+    "instance": "lodestar-prod-1"
+  },
+  "payload": {
+    "idea_ref": "IDEA-7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "title": "Reduce checkout failures",
+    "problem": "Customers encounter intermittent errors during checkout.",
+    "target_group": "Online customers",
+    "expected_outcome": {
+      "metric": "Checkout errors",
+      "baseline": "5%",
+      "target": "2%"
+    },
+    "score": {
+      "method": "RICE",
+      "value": 42.0,
+      "version": 1,
+      "inputs": {
+        "reach": 1200,
+        "impact": 2,
+        "confidence": 80,
+        "effort": 4
+      }
+    },
+    "submission_count": 2,
+    "decided_by": "product-owner",
+    "decision_reason": "The expected impact justifies prioritizing this idea.",
+    "links": []
+  }
+}

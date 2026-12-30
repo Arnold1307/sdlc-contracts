@@ -1,0 +1,8 @@
+{
+  "event_id": "93000000-0000-4000-8000-000000000002",
+  "event_type": "review.failed",
+  "occurred_at": "2026-11-14T10:01:00Z",
+  "trace_id": "93000000000040008000000000000001",
+  "source": { "system": "pruefstand", "instance": "pruefstand-cli" },
+  "payload": { "run_id": "93000000-0000-4000-8000-000000000011", "failure_code": "INTEGRATION_ERROR" }
+}

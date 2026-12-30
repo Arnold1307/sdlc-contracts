@@ -1,0 +1,35 @@
+{
+  "event_id": "5bb1d35e-381b-5dbe-8b4f-17e2bff19620",
+  "event_type": "security.gate_evaluated",
+  "occurred_at": "2026-12-15T15:00:00Z",
+  "trace_id": "104ef4828c92fedab77159d4c4fd41aa",
+  "source": {
+    "system": "aegis",
+    "instance": "ci"
+  },
+  "payload": {
+    "artifact_digest": "sha256:ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12",
+    "environment": "staging",
+    "result": "pass",
+    "policy_version": "1.0.0",
+    "findings": {
+      "critical": 1,
+      "high": 0,
+      "medium": 2,
+      "low": 0,
+      "unknown": 0,
+      "secrets": 0
+    },
+    "exception_ids": [
+      "EXC-shop-1"
+    ],
+    "scanners": [
+      {
+        "name": "gitleaks"
+      },
+      {
+        "name": "trivy"
+      }
+    ]
+  }
+}

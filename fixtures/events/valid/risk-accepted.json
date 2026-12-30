@@ -1,0 +1,17 @@
+{
+  "event_id": "7691265a-7401-56a4-b847-6ac0507a4e31",
+  "event_type": "risk.accepted",
+  "occurred_at": "2026-12-15T15:00:00Z",
+  "trace_id": "ff917813e720c2643ecf267f549ab1fb",
+  "source": {
+    "system": "keystone",
+    "instance": "ci"
+  },
+  "payload": {
+    "design_ref": "DES-shop-1@1",
+    "id": "T-shop-1",
+    "stride": "Repudiation",
+    "accepted_by": "sam@example.org",
+    "review_on": "2027-06-15"
+  }
+}

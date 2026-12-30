@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdlc-receipt-v1.schema.json",
+  "title": "sdlc-receipt/v1 (Empfangsbestätigung)",
+  "description": "Antwort eines Empfängers auf einen sdlc-event/v1-Umschlag (Spec A-9). Bei rejected ist reason Pflicht.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "receiver", "status", "received_at"],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "receiver": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": ["accepted", "duplicate", "rejected"]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "received_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    }
+  },
+  "if": {
+    "properties": {
+      "status": { "const": "rejected" }
+    },
+    "required": ["status"]
+  },
+  "then": {
+    "required": ["reason"]
+  }
+}

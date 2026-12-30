@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "build-completed.payload.schema.json",
+  "title": "Payload build.completed (vorläufig)",
+  "description": "Artefakt ist gebaut, mit Prüfsumme, Commit und Ergebnis je Stufe. Abgeleitet aus dem Sender foundry.",
+  "$comment": "status: vorläufig. Ändern nur mit Vermerk im Changelog, bis Sender und Empfänger denselben Stand haben.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_digest",
+    "repo",
+    "component",
+    "commit",
+    "version",
+    "slsa_level",
+    "stages",
+    "duration_s"
+  ],
+  "properties": {
+    "artifact_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "repo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "component": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slsa_level": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stages": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "passed",
+          "failed",
+          "skipped",
+          "not_configured"
+        ]
+      }
+    },
+    "duration_s": {
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}

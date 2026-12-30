@@ -1,0 +1,30 @@
+{
+  "event_id": "d2f1a8b0-7b1a-4c22-9f4e-812345678901",
+  "event_type": "incident.closed",
+  "occurred_at": "2026-12-02T10:15:00Z",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "source": {
+    "system": "company-mcp",
+    "instance": "incident-webhook-1"
+  },
+  "spec_ref": {
+    "ref": "SPEC-17",
+    "version": 2,
+    "checksum": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+  },
+  "payload": {
+    "incident_id": "INC-2026-042",
+    "severity": "P2",
+    "summary": "Reset-Tokens wurden bei Retry nicht invalidiert",
+    "ursache": "Fehlende Idempotenz-Prüfung bei gleichzeitigen Passwort-Reset-Anfragen",
+    "lehren": [
+      "Passwort-Reset-Token vor neuem Versand explizit als verbraucht markieren",
+      "Parallelitätstest für Token-Erzeugung in die Regression aufnehmen"
+    ],
+    "betroffener_dienst": "speclab",
+    "release_id": "v1.0.0",
+    "spec_ref": "SPEC-17",
+    "ticket_url": "https://jira.example.org/browse/INC-42",
+    "behebung": "Idempotenz-Sperre pro Nutzer und Token-Ablauf ergänzt"
+  }
+}

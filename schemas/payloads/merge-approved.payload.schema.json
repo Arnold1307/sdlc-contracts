@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "merge-approved.payload.schema.json",
+  "title": "Payload merge.approved (vorläufig)",
+  "description": "Payload des Ereignisses merge.approved (WS-06 A-2, WS-07 K-1): menschliche Freigabe zum Merge. Form nach company-mcp evidence/EvidenceBuilder. VORLÄUFIG: Die Spec legt das Payload nicht fest.",
+  "$comment": "vorläufig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_ref", "merge_commit", "approved_by"],
+  "properties": {
+    "task_ref": { "type": "string", "minLength": 1 },
+    "merge_commit": { "type": "string", "pattern": "^[0-9a-f]{7,64}$" },
+    "approved_by": { "type": "string", "minLength": 1 }
+  }
+}

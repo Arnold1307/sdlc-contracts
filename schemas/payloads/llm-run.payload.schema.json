@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "llm-run.payload.schema.json",
+  "title": "Payload llm.run (vorläufig)",
+  "description": "Payload des Ereignisses llm.run (WS-03 A-5): ein Gateway-Aufruf mit Kosten und Ledger-Angaben, ohne Prompt- oder Antworttext. Form nach company-mcp gateway/LlmRunEvent.fromLedger. Nullable Felder sind die Ledger-Werte, die der Sender bei fehlendem Wert als null schreibt. VORLÄUFIG: Die Spec legt das Payload nicht fest.",
+  "$comment": "vorläufig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id", "tenant_id", "lauf_ref", "source_system", "alias", "model_id", "data_classification",
+    "trace_id", "spec_ref", "task_ref", "prompt_sha256", "fallback_used", "prompt_tokens",
+    "completion_tokens", "cost_eur", "duration_ms", "status"
+  ],
+  "properties": {
+    "run_id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "tenant_id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "lauf_ref": { "type": "string", "minLength": 1 },
+    "source_system": { "type": "string", "minLength": 1 },
+    "alias": { "type": "string", "minLength": 1 },
+    "model_id": { "type": "string", "minLength": 1 },
+    "data_classification": { "enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"] },
+    "trace_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "spec_ref": { "type": ["string", "null"], "minLength": 1 },
+    "task_ref": { "type": ["string", "null"], "minLength": 1 },
+    "prompt_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+    "fallback_used": { "type": "boolean" },
+    "prompt_tokens": { "type": ["integer", "null"], "minimum": 0 },
+    "completion_tokens": { "type": ["integer", "null"], "minimum": 0 },
+    "cost_eur": { "type": ["string", "null"], "pattern": "^[0-9]+(\\.[0-9]+)?$" },
+    "duration_ms": { "type": ["integer", "null"], "minimum": 0 },
+    "status": { "enum": ["OK", "CANCELLED", "PROVIDER_ERROR"] }
+  }
+}

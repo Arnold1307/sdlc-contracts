@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "slo-budget-exhausted.payload.schema.json",
+  "title": "Payload slo.budget_exhausted (vorläufig)",
+  "description": "Das Fehlerbudget eines Dienstes ist im Fenster aufgebraucht. Abgeleitet aus dem Sender sentinel.",
+  "$comment": "status: vorläufig. Ändern nur mit Vermerk im Changelog, bis Sender und Empfänger denselben Stand haben.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "slo_id",
+    "service",
+    "remaining",
+    "window",
+    "burn_rate_1h"
+  ],
+  "properties": {
+    "slo_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "service": {
+      "type": "string",
+      "minLength": 1
+    },
+    "remaining": {
+      "type": "number"
+    },
+    "window": {
+      "type": "string",
+      "minLength": 1
+    },
+    "burn_rate_1h": {
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  }
+}

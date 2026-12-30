@@ -1,0 +1,17 @@
+{
+  "event_id": "c317219c-f4d1-5c48-b119-97d8ce6ab958",
+  "event_type": "slo.budget_exhausted",
+  "occurred_at": "2026-12-15T15:00:00Z",
+  "trace_id": "82149d05558d2a20386cfa2b4be42e56",
+  "source": {
+    "system": "sentinel",
+    "instance": "ci"
+  },
+  "payload": {
+    "slo_id": "shop-backend-availability",
+    "service": "shop-backend",
+    "remaining": -0.12,
+    "window": "28d",
+    "burn_rate_1h": 15.3
+  }
+}

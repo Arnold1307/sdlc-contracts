@@ -1,0 +1,15 @@
+{
+  "event_id": "7f3c8e21-4a9b-4c6d-8e12-9b4a7c2d5e01",
+  "event_type": "skill.publish_requested",
+  "occurred_at": "2026-11-16T11:20:00Z",
+  "trace_id": "9a1c3e5f7b9d1f3a5c7e902468ace135",
+  "source": { "system": "company-mcp", "instance": "prod-eu-1" },
+  "payload": {
+    "tenant_id": "a1a1a1a1-0000-4000-8000-000000000001",
+    "submission_id": "b2b2b2b2-1111-4111-8111-111111111111",
+    "submission_key": "SUB-2026-0042",
+    "skill_name": "spring-boot-review",
+    "proposed_version": "1.2.0",
+    "author_id": "c3c3c3c3-2222-4222-8222-222222222222"
+  }
+}

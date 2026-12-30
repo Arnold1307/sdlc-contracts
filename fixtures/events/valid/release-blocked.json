@@ -1,0 +1,19 @@
+{
+  "event_id": "2aaf15fb-5197-5d77-a9c2-c9c0b78321c8",
+  "event_type": "release.blocked",
+  "occurred_at": "2026-12-15T15:00:00Z",
+  "trace_id": "4cc55332eefffe49da29eeb0c7433cd6",
+  "source": {
+    "system": "slipway",
+    "instance": "ci"
+  },
+  "payload": {
+    "release_id": "shop-backend@3.3.0",
+    "environment": "production",
+    "failed_rules": [
+      "tests",
+      "gate3"
+    ],
+    "override_requested": false
+  }
+}

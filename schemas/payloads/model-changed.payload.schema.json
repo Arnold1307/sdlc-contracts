@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "model-changed.payload.schema.json",
+  "title": "Payload model.changed (vorläufig)",
+  "description": "Payload des Ereignisses model.changed (WS-03 AK-4): ein Gateway-Alias zeigt auf ein anderes freigegebenes Modell, ohne Neustart der aufrufenden Dienste. Form nach company-mcp gateway/ModelChangedPublisher. VORLÄUFIG: Die Spec legt das Payload nicht fest.",
+  "$comment": "vorläufig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tenant_id", "alias", "data_classification", "old_model_id", "new_model_id"],
+  "properties": {
+    "tenant_id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "alias": { "type": "string", "minLength": 1 },
+    "data_classification": { "enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"] },
+    "old_model_id": { "type": "string", "minLength": 1 },
+    "new_model_id": { "type": "string", "minLength": 1 }
+  }
+}

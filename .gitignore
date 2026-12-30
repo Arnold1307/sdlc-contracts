@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+target/
+**/target/
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+*.pyc
+*.log
+.DS_Store

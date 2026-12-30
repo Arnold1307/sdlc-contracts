@@ -1,0 +1,17 @@
+{
+  "event_id": "2c8d1f40-6b3e-4a91-8f22-5d1a9c7e4b10",
+  "event_type": "task.created",
+  "occurred_at": "2026-11-25T10:00:00Z",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "source": { "system": "actor", "instance": "actor-1" },
+  "spec_ref": {
+    "ref": "WS-01",
+    "version": 3,
+    "checksum": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+  },
+  "payload": {
+    "task_ref": "TASK-101",
+    "title": "Passwort-Reset umsetzen",
+    "column": "REQUIREMENT_ENGINEER"
+  }
+}

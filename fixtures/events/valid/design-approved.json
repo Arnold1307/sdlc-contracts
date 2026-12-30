@@ -1,0 +1,61 @@
+{
+  "event_id": "d7a4c7ae-306a-5768-92a3-e606811693b2",
+  "event_type": "design.approved",
+  "occurred_at": "2026-12-15T15:00:00Z",
+  "trace_id": "11a9fe5a2a86f17c0e63ffcc2a480505",
+  "source": {
+    "system": "keystone",
+    "instance": "ci"
+  },
+  "payload": {
+    "design_ref": "DES-shop-1@1",
+    "spec_ref": {
+      "ref": "shop/storno",
+      "version": 3
+    },
+    "adrs": [
+      {
+        "id": "ADR-001",
+        "title": "Storno nur vor Versand",
+        "status": "accepted"
+      }
+    ],
+    "interfaces": [],
+    "containers": [
+      "shop-backend"
+    ],
+    "data_classes": [
+      "intern"
+    ],
+    "threat_model": {
+      "required": true,
+      "present": true,
+      "entries_total": 4,
+      "accepted": [
+        {
+          "id": "T-shop-1",
+          "stride": "Repudiation",
+          "accepted_by": "sam@example.org",
+          "review_on": "2027-06-15"
+        }
+      ]
+    },
+    "approvals": [
+      {
+        "login": "ada",
+        "group": "architektur",
+        "at": "2026-12-15T09:00:00Z"
+      },
+      {
+        "login": "sam",
+        "group": "security",
+        "at": "2026-12-15T10:00:00Z"
+      }
+    ],
+    "source": {
+      "repo": "shop",
+      "commit": "4f1c2a9be0d37c5581fa6e2b90c4d7e8a1b2c3d4",
+      "path": "docs/design/DES-shop-1.md"
+    }
+  }
+}

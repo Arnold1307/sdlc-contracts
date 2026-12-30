@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "review-feedback.payload.schema.json",
+  "title": "Payload review.feedback (vorläufig)",
+  "description": "Payload des Ereignisses review.feedback (WS-06 A-2, WS-07 K-3): Entscheidung zu einem Review-Befund. Form nach company-mcp evidence/EvidenceBuilder. VORLÄUFIG: Die Spec legt das Payload nicht fest.",
+  "$comment": "vorläufig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_ref", "id", "decision", "by"],
+  "properties": {
+    "task_ref": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "decision": { "enum": ["accepted", "dismissed", "deferred"] },
+    "by": { "type": "string", "minLength": 1 }
+  }
+}

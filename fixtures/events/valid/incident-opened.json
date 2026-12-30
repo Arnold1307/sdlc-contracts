@@ -1,0 +1,19 @@
+{
+  "event_id": "23143fa4-6b30-5444-86dc-8e23e326ad86",
+  "event_type": "incident.opened",
+  "occurred_at": "2026-12-15T15:00:00Z",
+  "trace_id": "8b0a05d683030fdf18663867513be5d6",
+  "source": {
+    "system": "phoenix",
+    "instance": "ci"
+  },
+  "payload": {
+    "incident_id": "INC-2026-1",
+    "severity": "P2",
+    "service": "shop-backend",
+    "environment": "production",
+    "started_at": "2026-12-15T14:00:00Z",
+    "source": "alert",
+    "suspected_deployment_id": "3d5b0c0e-7a30-4c55-9a55-0e4c58ab3f10"
+  }
+}

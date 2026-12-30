@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "incident-resolved.payload.schema.json",
+  "title": "Payload incident.resolved (vorläufig)",
+  "description": "Die Auswirkung für Nutzer ist beendet. Abgeleitet aus dem Sender phoenix.",
+  "$comment": "status: vorläufig. Ändern nur mit Vermerk im Changelog, bis Sender und Empfänger denselben Stand haben.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "incident_id",
+    "resolved_at",
+    "mitigation"
+  ],
+  "properties": {
+    "incident_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^INC-.+"
+    },
+    "resolved_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "mitigation": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

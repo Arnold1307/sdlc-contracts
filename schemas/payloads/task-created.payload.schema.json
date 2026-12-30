@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task-created.payload.schema.json",
+  "title": "Payload task.created (vorläufig)",
+  "description": "Payload des Ereignisses task.created (WS-06 A-2): eine Aufgabe wurde in ACTOR angelegt. VORLÄUFIG: Die Spec legt das Payload nicht fest.",
+  "$comment": "vorläufig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_ref", "title", "column"],
+  "properties": {
+    "task_ref": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "column": { "type": "string", "minLength": 1 }
+  }
+}
