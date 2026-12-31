@@ -1,11 +1,31 @@
+# Maven-Build-Ausgaben
+target/
+
+# Python-Caches und Testläufe
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Geheimnisse gehören nie ins Repo
 .env
 .env.*
 !.env.example
-target/
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
 **/target/
-__pycache__/
 **/__pycache__/
-.pytest_cache/
 **/.pytest_cache/
 *.pyc
 *.log
